@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartCart Authentication</title>
+    <style>
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background-color: #fff;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0 15px; /* Added padding for screen edges on mobile */
+        }
+
+        /* Amazon Logo Branding */
+        .logo {
+            margin-top: 20px;
+            font-size: 28px;
+            font-weight: bold;
+            text-decoration: none;
+            color: #000;
+        }
+        .logo span { color: #f90; }
+
+        /* Amazon Auth Card - Updated for Mobile Fit */
+        .auth-card {
+            width: 100%;
+            max-width: 350px; /* Fixed width on desktop, flexible on mobile */
+            margin-top: 20px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 20px 26px;
+            box-sizing: border-box; /* Ensures padding doesn't break the width */
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 400;
+            margin-bottom: 10px;
+            margin-top: 0;
+        }
+
+        p {
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            color: #111;
+        }
+
+        .alert-error {
+            color: #c40000;
+            background: #fff;
+            border: 1px solid #c40000;
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 13px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px; /* Increased slightly for touch targets */
+            margin-bottom: 15px;
+            border: 1px solid #a6a6a6;
+            border-top-color: #949494;
+            border-radius: 3px;
+            box-sizing: border-box;
+            outline: none;
+            font-size: 16px; /* 16px prevents auto-zoom on iOS mobile */
+            text-align: center;
+            letter-spacing: 2px;
+        }
+
+        input:focus {
+            border-color: #e77600;
+            box-shadow: 0 0 3px 2px rgba(228, 121, 17, .5);
+        }
+
+        /* Amazon Yellow Button */
+        .btn-amazon {
+            width: 100%;
+            padding: 10px;
+            background: linear-gradient(to bottom, #f7dfa5, #f0c14b);
+            border: 1px solid #a88734;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 13px;
+            box-shadow: 0 1px 0 rgba(255,255,255,.4) inset;
+            font-weight: 500;
+        }
+
+        .btn-amazon:hover {
+            background: linear-gradient(to bottom, #f5d78e, #eeb933);
+            border-color: #846a29;
+        }
+
+        .resend-section {
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .resend-section a {
+            color: #0066c0;
+            text-decoration: none;
+        }
+
+        .resend-section a:hover {
+            color: #c45500;
+            text-decoration: underline;
+        }
+
+        .bottom-footer {
+            margin-top: 40px;
+            margin-bottom: 20px;
+            font-size: 11px;
+            text-align: center;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+
+    <a href="/" class="logo">Smart<span>Cart</span></a>
+
+    <div class="auth-card">
+        <h1>Verify email</h1>
+        <p>To verify your email, we've sent a One Time Password (OTP) to your email address. Enter it below.</p>
+
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            {% for message in messages %}
+              <div class="alert-error">
+                  <span style="font-weight: bold; font-size: 18px;">!</span> {{ message }}
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="/user-verify">
+            <label for="otp">Enter OTP</label>
+            <input type="text" id="otp" name="otp" placeholder="000000" maxlength="6" required>
+
+            <button type="submit" class="btn-amazon">Create your SmartCart account</button>
+        </form>
+
+        <div class="resend-section">
+            <a href="/user-register">Resend OTP</a> 
+            <span style="color: #ccc; margin: 0 5px;">|</span>
+            <a href="/user-register">Change Email</a>
+        </div>
+    </div>
+
+    <div class="bottom-footer">
+        <p>© 2026 SmartCart Admin | Developed by Devarapalli Pavankumar</p>
+    </div>
+
+</body>
+</html>

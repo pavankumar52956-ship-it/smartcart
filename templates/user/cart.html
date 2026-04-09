@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart - SmartCart</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --nav-dark: #131921;
+            --nav-secondary: #232f3e;
+            --amazon-orange: #febd69;
+            --amazon-yellow: #f0c14b;
+            --amazon-border: #a88734;
+            --bg-gray: #eaeded;
+            --text-dark: #111;
+            --link-blue: #007185;
+        }
+
+        * { box-sizing: border-box; }
+        body { 
+            font-family: "Segoe UI", Arial, sans-serif; 
+            margin: 0; 
+            background-color: var(--bg-gray); 
+            color: var(--text-dark); 
+            font-size: 13px;
+        }
+
+        /* --- DESKTOP NAVBAR (DEFAULT) --- */
+        header { background-color: var(--nav-dark); color: white; position: sticky; top: 0; z-index: 1000; }
+        .nav-main { display: flex; align-items: center; padding: 8px 15px; gap: 15px; }
+        
+        .logo { font-size: 19px; font-weight: bold; color: white; text-decoration: none; white-space: nowrap; }
+        .logo span { color: var(--amazon-orange); }
+
+        .search-container { flex-grow: 1; display: flex; height: 34px; }
+        .search-container select { border-radius: 4px 0 0 4px; border: none; padding: 0 8px; background: #f3f3f3; color: #555; cursor: pointer; border-right: 1px solid #ccc; font-size: 12px; }
+        .search-container input { flex-grow: 1; border: none; padding: 0 12px; font-size: 13px; outline: none; }
+        .search-container button { background: var(--amazon-orange); border: none; border-radius: 0 4px 4px 0; width: 45px; cursor: pointer; font-size: 16px; }
+
+        .nav-right { display: flex; gap: 18px; font-size: 11px; align-items: center; }
+        .nav-right a { color: white; text-decoration: none; }
+        .nav-right b { display: block; font-size: 12px; }
+
+        .nav-sub { background-color: var(--nav-secondary); padding: 8px 20px; display: flex; gap: 15px; font-size: 13px; align-items: center; }
+        .nav-sub a { color: white; text-decoration: none; display: flex; align-items: center; gap: 4px; }
+
+        /* --- LAYOUT --- */
+        .container { max-width: 1250px; margin: 15px auto; padding: 0 15px; display: grid; grid-template-columns: 1fr; gap: 15px; }
+        @media (min-width: 950px) { .container { grid-template-columns: 1fr 300px; } }
+
+        .cart-card { background: white; padding: 20px; }
+        .cart-item { display: flex; padding: 15px 0; border-bottom: 1px solid #ddd; gap: 15px; }
+        .item-image { width: 100px; height: 100px; object-fit: contain; }
+        .item-details { flex-grow: 1; position: relative; }
+        .item-price { font-size: 15px; font-weight: bold; text-align: right; min-width: 80px; }
+
+        .qty-row { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+        .qty-controls { display: flex; align-items: center; background: #F0F2F2; border: 1px solid #D5D9D9; border-radius: 6px; }
+        .qty-btn { text-decoration: none; padding: 4px 10px; color: #111; font-weight: bold; font-size: 14px; }
+
+        .summary-card { background: white; padding: 15px; height: fit-content; }
+        .btn-proceed { width: 100%; background: linear-gradient(to bottom, #f7dfa5, #f0c14b); border: 1px solid var(--amazon-border); border-radius: 6px; padding: 10px; cursor: pointer; font-size: 13px; font-weight: 500; }
+
+        .bottom-nav { display: none; }
+
+        /* ==========================================
+           MOBILE FIT VIEW (ONLY BELOW 768px)
+           ========================================== */
+        @media (max-width: 767px) {
+            body { padding-bottom: 75px; }
+            
+            /* Header Fix: Logo and Signout at top */
+            .nav-main { flex-wrap: wrap; padding: 10px; justify-content: space-between; }
+            .search-container { order: 3; flex-basis: 100%; margin-top: 10px; }
+            .search-container select { display: none; }
+            
+            /* Hide excess links, keep Sign Out */
+            .nav-right a:not(.sign-out-link) { display: none; }
+            .nav-right { order: 2; margin-left: auto; }
+
+            .nav-sub { padding: 10px 15px; overflow-x: auto; white-space: nowrap; }
+
+            /* Cart layout */
+            .container { grid-template-columns: 1fr; margin-top: 10px; }
+            .summary-card { order: -1; } /* Subtotal on top */
+
+            /* Product Left Side View */
+            .cart-item { padding: 10px 0; align-items: flex-start; }
+            .item-image { width: 80px; height: 80px; }
+            .item-details h3 { font-size: 13px; margin-bottom: 2px; }
+            .item-price { font-size: 14px; position: absolute; top: 0; right: 0; }
+
+            /* Bottom Nav */
+            .bottom-nav { 
+                display: flex; position: fixed; bottom: 0; left: 0; right: 0; 
+                height: 60px; background: var(--nav-dark); border-top: 1px solid #3a4553; 
+                justify-content: space-around; align-items: center; z-index: 2000; 
+            }
+            .nav-item { text-align: center; color: #ccc; text-decoration: none; font-size: 10px; flex: 1; }
+            .nav-item i { font-size: 20px; display: block; margin-bottom: 2px; }
+            .nav-item.active { color: var(--amazon-orange); }
+            
+            .badge-mobile { position: absolute; top: -5px; right: -8px; background: var(--amazon-orange); color: #000; border-radius: 50%; padding: 1px 5px; font-size: 9px; font-weight: bold; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="nav-main">
+        <a href="/user-dashboard" class="logo">Smart<span>Cart</span></a>
+        
+        <form class="search-container" method="GET" action="/user-dashboard">
+            <select name="category">
+                <option value="All Categories">All</option>
+                {% for cat in categories %}
+                <option value="{{ cat.category }}">{{ cat.category }}</option>
+                {% endfor %}
+            </select>
+            <input type="text" name="search" placeholder="Search SmartCart...">
+            <button type="submit"><i class="fa fa-search"></i></button>
+        </form>
+
+        <div class="nav-right">
+            <a href="/user/profile">Hello, {{ user_name }}<br><b>Account</b></a>
+            <a href="/user/my-orders">Returns<br><b>& Orders</b></a>
+            <a href="/user/cart" style="position: relative;">
+                <i class="fa fa-shopping-cart" style="font-size: 20px;"></i>
+                <span class="badge" style="position:absolute; top:-5px; right:-8px; background:var(--amazon-orange); border-radius:50%; padding:1px 5px; font-size:9px; color:#000;">{{ session.get('cart', {})|length }}</span>
+                <b>Cart</b>
+            </a>
+            <a href="/user-logout" class="sign-out-link" style="color: #ff9900;">Sign<br><b>Out</b></a>
+        </div>
+    </div>
+
+    <div class="nav-sub">
+        <a href="/user-dashboard"><i class="fa fa-bars"></i> All</a>
+        {% for cat in categories %}
+        <a href="/user-dashboard?category={{ cat.category }}">{{ cat.category }}</a>
+        {% endfor %}
+    </div>
+</header>
+
+<div class="container">
+    {% if cart %}
+    <div class="summary-card">
+        <div class="subtotal-text">
+            Subtotal ({{ cart|length }} items): <b>₹{{ grand_total }}</b>
+        </div>
+        <a href="/user/pay" style="text-decoration: none;">
+            <button class="btn-proceed">Proceed to Buy</button>
+        </a>
+    </div>
+
+    <div class="cart-card">
+        <h1 style="font-size: 20px; border-bottom: 1px solid #ddd; padding-bottom: 10px;">Shopping Cart</h1>
+        {% for pid, item in cart.items() %}
+        <div class="cart-item">
+            <img src="/static/uploads/product_images/{{ item.image }}" class="item-image">
+            <div class="item-details">
+                <h3 style="color: var(--link-blue);">{{ item.name }}</h3>
+                <div style="color: green; font-weight: bold; font-size: 11px; margin: 2px 0;">In Stock</div>
+                <div class="item-price">₹{{ item.price }}</div>
+                <div class="qty-row">
+                    <div class="qty-controls">
+                        <a href="/user/cart/decrease/{{ pid }}" class="qty-btn">−</a>
+                        <span style="padding: 0 10px;">{{ item.quantity }}</span>
+                        <a href="/user/cart/increase/{{ pid }}" class="qty-btn">+</a>
+                    </div>
+                    <a href="/remove-from-cart/{{ pid }}" style="color: var(--link-blue); font-size: 11px; text-decoration: none;">Delete</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="background: white; padding: 50px; text-align: center;">
+        <h2>Your basket is empty.</h2>
+        <a href="/user-dashboard" class="btn-proceed" style="display:inline-block; width: auto; padding: 10px 30px; text-decoration: none; color: black;">Shop Now</a>
+    </div>
+    {% endif %}
+</div>
+
+<div class="bottom-nav">
+    <a href="/user-dashboard" class="nav-item"><i class="fa fa-home"></i>Home</a>
+    <a href="/user/cart" class="nav-item active">
+        <div style="position: relative; display: inline-block;">
+            <i class="fa fa-shopping-cart"></i>
+            <span class="badge-mobile">{{ session.get('cart', {})|length }}</span>
+        </div>
+        <br>Cart
+    </a>
+    <a href="/user/my-orders" class="nav-item"><i class="fa fa-box"></i>Orders</a>
+    <a href="/user/profile" class="nav-item"><i class="fa fa-user"></i>Account</a>
+</div>
+
+</body>
+</html>

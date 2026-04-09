@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile - SmartCart</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --nav-dark: #131921;
+            --nav-secondary: #232f3e;
+            --amazon-orange: #febd69;
+            --amazon-yellow: #f0c14b;
+            --amazon-border: #a88734;
+            --bg-gray: #fff;
+            --text-dark: #111;
+            --link-blue: #0066c0;
+        }
+
+        * { box-sizing: border-box; }
+        body { 
+            font-family: "Segoe UI", Arial, sans-serif; 
+            margin: 0; 
+            background-color: var(--bg-gray); 
+            color: var(--text-dark); 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center;
+            font-size: 13px;
+        }
+
+        /* --- LOGO AREA --- */
+        .logo-container { margin-top: 20px; margin-bottom: 20px; text-align: center; }
+        .logo { font-size: 28px; font-weight: bold; text-decoration: none; color: #000; }
+        .logo span { color: #f90; }
+
+        /* --- AUTH CARD --- */
+        .auth-card { 
+            width: 350px; 
+            border: 1px solid #ddd; 
+            border-radius: 4px; 
+            padding: 20px 26px; 
+            background: #fff;
+        }
+        h1 { font-size: 24px; font-weight: 400; margin-bottom: 20px; margin-top: 0; }
+        
+        label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px; }
+        input { 
+            width: 100%; 
+            padding: 8px 10px; 
+            margin-bottom: 15px; 
+            border: 1px solid #a6a6a6; 
+            border-radius: 3px; 
+            outline: none;
+        }
+        input:focus { border-color: #e77600; box-shadow: 0 0 3px 2px rgba(228,121,17,.5); }
+
+        .btn-amazon {
+            width: 100%; 
+            padding: 10px;
+            background: linear-gradient(to bottom, #f7dfa5, #f0c14b);
+            border: 1px solid var(--amazon-border); 
+            border-radius: 3px;
+            cursor: pointer; 
+            font-weight: 500; 
+            margin-top: 5px;
+            font-size: 13px;
+        }
+        .btn-amazon:hover { background: linear-gradient(to bottom, #f5d78e, #eeb933); }
+
+        .cancel-link { 
+            display: block; 
+            text-align: center; 
+            margin-top: 15px; 
+            font-size: 12px; 
+            color: var(--link-blue); 
+            text-decoration: none; 
+        }
+        .cancel-link:hover { text-decoration: underline; color: #c45500; }
+
+        /* --- BOTTOM NAV (HIDDEN ON DESKTOP) --- */
+        .bottom-nav { display: none; }
+
+        /* ==========================================
+           MOBILE FIT VIEW (ONLY BELOW 768px)
+           ========================================== */
+        @media (max-width: 767px) {
+            body { 
+                background-color: #f3f3f3; 
+                padding-bottom: 80px; 
+                display: block; /* Remove flex centering for standard mobile flow */
+            }
+            
+            .logo-container { padding: 15px; margin: 0; background: var(--nav-dark); width: 100%; }
+            .logo { color: white; font-size: 22px; }
+
+            .auth-card { 
+                width: 90%; 
+                margin: 20px auto; 
+                border: none; 
+                box-shadow: 0 2px 5px rgba(0,0,0,0.1); 
+            }
+
+            /* Fixed Bottom Navigation */
+            .bottom-nav { 
+                display: flex; 
+                position: fixed; 
+                bottom: 0; 
+                left: 0; 
+                right: 0; 
+                height: 60px; 
+                background: var(--nav-dark); 
+                border-top: 1px solid #3a4553; 
+                justify-content: space-around; 
+                align-items: center; 
+                z-index: 2000; 
+            }
+            .nav-item { text-align: center; color: #ccc; text-decoration: none; font-size: 10px; flex: 1; }
+            .nav-item i { font-size: 20px; display: block; margin-bottom: 2px; }
+            .nav-item.active { color: var(--amazon-orange); }
+            
+            .badge { 
+                position: absolute; top: -5px; right: -8px; background: var(--amazon-orange); 
+                color: #000; border-radius: 50%; padding: 1px 5px; font-size: 9px; font-weight: bold; 
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="logo-container">
+        <a href="/user-dashboard" class="logo">Smart<span>Cart</span></a>
+    </div>
+
+    <div class="auth-card">
+        <h1>Edit Login Info</h1>
+        <form method="POST">
+            <label>Name</label>
+            <input type="text" name="name" value="{{ user.name }}" required>
+
+            <label>Email</label>
+            <input type="email" name="email" value="{{ user.email }}" required>
+
+            <button type="submit" class="btn-amazon">Save Changes</button>
+            <a href="/user/profile" class="cancel-link">Cancel</a>
+        </form>
+    </div>
+
+    <div class="bottom-nav">
+        <a href="/user-dashboard" class="nav-item"><i class="fa fa-home"></i>Home</a>
+        <a href="/user/cart" class="nav-item">
+            <div style="position: relative; display: inline-block;">
+                <i class="fa fa-shopping-cart"></i>
+                <span class="badge">{{ session.get('cart', {})|length }}</span>
+            </div>
+            <br>Cart
+        </a>
+        <a href="/user/my-orders" class="nav-item"><i class="fa fa-box"></i>Orders</a>
+        <a href="/user/profile" class="nav-item active"><i class="fa fa-user"></i>Account</a>
+    </div>
+
+</body>
+</html>

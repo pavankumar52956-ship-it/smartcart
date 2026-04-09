@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Admin - Manage Approvals</title>
+    <style>
+        :root {
+            --nav-dark: #131921;
+            --amazon-orange: #febd69;
+            --amazon-yellow: #f0c14b;
+            --bg-gray: #eaeded;
+        }
+
+        body { 
+            font-family: "Segoe UI", Arial, sans-serif; 
+            margin: 0; 
+            padding: 15px; 
+            background: var(--bg-gray); 
+            color: #111;
+        }
+
+        .header-section {
+            margin-bottom: 20px;
+            padding: 10px 5px;
+        }
+
+        .header-section h2 { margin: 0; font-size: 22px; font-weight: 500; }
+        .header-section p { font-size: 14px; color: #555; margin-top: 5px; }
+
+        /* --- PENDING REQUEST CARDS --- */
+        .request-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .user-info { margin-bottom: 15px; }
+        .user-info div { margin-bottom: 4px; }
+        
+        .label { font-size: 12px; color: #777; font-weight: bold; text-transform: uppercase; }
+        .value { font-size: 15px; font-weight: 500; color: #111; }
+
+        /* Amazon Yellow Button Style */
+        .btn-approve { 
+            display: block;
+            width: 100%;
+            background: linear-gradient(to bottom, #f7dfa5, #f0c14b); 
+            color: #111; 
+            padding: 12px; 
+            text-decoration: none; 
+            border-radius: 4px; 
+            font-size: 14px;
+            font-weight: 500;
+            text-align: center;
+            border: 1px solid #a88734;
+            box-sizing: border-box;
+        }
+        
+        .btn-approve:active {
+            background: #f0c14b;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px 20px;
+            background: white;
+            border-radius: 8px;
+            border: 1px dashed #ccc;
+            color: #888;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 10px;
+            color: #007185;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        /* Desktop View: Return to Table */
+        @media (min-width: 768px) {
+            body { padding: 40px; }
+            .request-card { display: flex; align-items: center; justify-content: space-between; }
+            .user-info { display: flex; gap: 40px; margin-bottom: 0; }
+            .btn-approve { width: auto; padding: 8px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-section">
+        <h2>👑 Super Admin</h2>
+        <p>Pending staff registration approvals</p>
+    </div>
+
+    {% if pending %}
+        {% for p in pending %}
+        <div class="request-card">
+            <div class="user-info">
+                <div>
+                    <div class="label">Name</div>
+                    <div class="value">{{ p.name }}</div>
+                </div>
+                <div>
+                    <div class="label">Email Address</div>
+                    <div class="value">{{ p.email }}</div>
+                </div>
+            </div>
+            <a href="/admin/approve-now/{{ p.admin_id }}" class="btn-approve">Approve Access</a>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="no-data">
+            <i class="fa fa-info-circle"></i>
+            <p>No pending requests at the moment.</p>
+        </div>
+    {% endif %}
+
+    <a href="/admin-dashboard" class="back-link">← Back to Dashboard</a>
+
+</body>
+</html>

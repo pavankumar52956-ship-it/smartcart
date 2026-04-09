@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management | SmartCart Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --admin-dark: #131921;
+            --admin-blue: #232f3e;
+            --accent-orange: #febd69;
+            --bg-body: #f0f2f2;
+            --text-main: #111;
+            --success: #067D62;
+            --danger: #c40000;
+        }
+
+        * { box-sizing: border-box; }
+        body { font-family: "Segoe UI", Arial, sans-serif; margin: 0; background-color: var(--bg-body); color: var(--text-main); }
+
+        /* --- STICKY HEADER --- */
+        header {
+            background-color: var(--admin-dark);
+            color: white;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .logo { font-size: 18px; font-weight: bold; color: white; text-decoration: none; }
+        .logo span { color: var(--accent-orange); }
+        .admin-tag { background: #37475a; padding: 2px 6px; border-radius: 3px; font-size: 10px; margin-left: 5px; }
+
+        .container { width: 100%; max-width: 1400px; margin: 20px auto; padding: 0 15px; }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        h2 { margin: 0; font-weight: 500; font-size: 20px; }
+
+        .btn-add {
+            background: linear-gradient(to bottom, #f7dfa5, #f0c14b);
+            border: 1px solid #a88734;
+            padding: 8px 12px;
+            border-radius: 3px;
+            text-decoration: none;
+            color: #111;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        /* --- MOBILE-FRIENDLY FILTERS --- */
+        .filter-section {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            margin-bottom: 20px;
+        }
+        .filter-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .filter-form input, .filter-form select {
+            padding: 12px; /* Bigger touch area */
+            border: 1px solid #a6a6a6;
+            border-radius: 3px;
+            font-size: 16px; /* Prevents iOS auto-zoom */
+            width: 100%;
+        }
+        .btn-search {
+            background: var(--admin-blue);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        /* --- RESPONSIVE TABLE --- */
+        .table-wrapper {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow-x: auto; /* Enable swipe on mobile */
+            -webkit-overflow-scrolling: touch;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            min-width: 700px; /* Ensures table doesn't squish on tiny screens */
+        }
+        th {
+            background-color: #f6f6f6;
+            padding: 12px;
+            text-align: left;
+            font-weight: bold;
+            border-bottom: 1px solid #ddd;
+            color: #555;
+            font-size: 12px;
+        }
+        td { padding: 12px; border-bottom: 1px solid #eee; vertical-align: middle; }
+        
+        .prod-img { width: 45px; height: 45px; object-fit: contain; border: 1px solid #eee; border-radius: 4px; }
+
+        .actions { display: flex; gap: 12px; }
+        .btn-action { text-decoration: none; font-size: 13px; color: #0066c0; font-weight: 500; }
+        .btn-del { color: var(--danger); }
+
+        .badge {
+            background: #eee;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 10px;
+            color: #666;
+        }
+
+        /* --- MOBILE BOTTOM NAV --- */
+        .mobile-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: var(--admin-dark);
+            justify-content: space-around;
+            padding: 10px 0;
+            z-index: 1001;
+        }
+        .mobile-nav a { color: #ccc; text-decoration: none; font-size: 20px; text-align: center; }
+        .mobile-nav a.active { color: var(--accent-orange); }
+        .mobile-nav span { display: block; font-size: 10px; margin-top: 4px; }
+
+        /* DESKTOP VIEW */
+        @media (min-width: 769px) {
+            .container { padding: 0 30px; margin-top: 30px; }
+            h2 { font-size: 24px; }
+            .filter-form { flex-direction: row; }
+            .filter-form input, .filter-form select { width: auto; flex: 1; font-size: 13px; padding: 8px; }
+            .btn-search { width: auto; padding: 0 20px; }
+            header { padding: 12px 5%; }
+            .logo { font-size: 20px; }
+        }
+
+        /* MOBILE VIEW */
+        @media (max-width: 768px) {
+            body { padding-bottom: 80px; } /* Space for bottom nav */
+            .mobile-nav { display: flex; }
+            .page-header h2 { font-size: 18px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="/admin-dashboard" class="logo">Smart<span>Cart</span> <span class="admin-tag">Admin</span></a>
+        <div style="font-size: 11px; color: #ccc;">Inventory View</div>
+    </header>
+
+    <div class="container">
+        <div class="page-header">
+            <h2>Product Inventory</h2>
+            <a href="/admin/add-item" class="btn-add"><i class="fa fa-plus"></i> NEW ITEM</a>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div style="background: #e7f4f3; color: var(--success); padding: 10px; border-radius: 4px; margin-bottom: 15px; border: 1px solid var(--success); font-size: 13px;">
+                        <i class="fa fa-check-circle"></i> {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="filter-section">
+            <form method="GET" action="/admin/item-list" class="filter-form">
+                <input type="text" name="search" placeholder="Search product..." value="{{ request.args.get('search', '') }}">
+                <select name="category">
+                    <option value="">All Categories</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.category }}" {% if request.args.get('category') == cat.category %}selected{% endif %}>{{ cat.category }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn-search">Apply Filters</button>
+            </form>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Thumbnail</th>
+                        <th>Product Details</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr>
+                        <td><img src="/static/uploads/product_images/{{ product.image }}" class="prod-img" alt="img"></td>
+                        <td>
+                            <div style="font-weight: 600; color: #007185;">{{ product.name }}</div>
+                            <div style="font-size: 10px; color: #888;">ID: #{{ product.product_id }}</div>
+                        </td>
+                        <td><span class="badge">{{ product.category }}</span></td>
+                        <td style="font-weight: bold;">₹{{ product.price }}</td>
+                        <td class="actions">
+                            <a href="/admin/view-item/{{ product.product_id }}" class="btn-action">View</a>
+                            <a href="/admin/update-item/{{ product.product_id }}" class="btn-action">Edit</a>
+                            <a href="/admin/delete-item/{{ product.product_id }}" class="btn-action btn-del" onclick="return confirm('Delete this item?')">Del</a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 40px; color: #999;">Inventory is empty.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="mobile-nav">
+        <a href="/admin-dashboard"><i class="fa fa-home"></i><span>Home</span></a>
+        <a href="/admin/orders"><i class="fa fa-shopping-cart"></i><span>Orders</span></a>
+        <a href="/admin/item-list" class="active"><i class="fa fa-boxes"></i><span>Items</span></a>
+        <a href="/admin/profile"><i class="fa fa-user-cog"></i><span>Settings</span></a>
+    </div>
+
+</body>
+</html>

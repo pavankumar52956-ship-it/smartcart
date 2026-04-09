@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - SmartCart</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --pay-blue: #0066cc;
+            --bg-gray: #eaeded;
+        }
+
+        body { font-family: "Segoe UI", Arial, sans-serif; margin: 0; background-color: var(--bg-gray); }
+
+        /* Master Container - Updated for Mobile Fit */
+        .container { 
+            max-width: 1000px; 
+            margin: 20px auto; 
+            display: flex; 
+            flex-direction: column; /* Default to stacked for mobile */
+            background: white; 
+            border-radius: 12px; 
+            overflow: hidden; 
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        /* LEFT BLUE PANEL: Order Summary */
+        .order-summary-panel { 
+            flex: 1; 
+            background: var(--pay-blue); 
+            color: white; 
+            padding: 25px; 
+        }
+        .order-summary-panel h2 { margin-top: 0; font-size: 20px; }
+        .summary-item { display: flex; justify-content: space-between; margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 8px; font-size: 14px; }
+        .total-row { font-size: 22px; font-weight: bold; display: flex; justify-content: space-between; margin-top: 20px; }
+
+        /* RIGHT WHITE PANEL: Delivery Details */
+        .delivery-box { 
+            flex: 1.5; 
+            padding: 25px; 
+            background: white; 
+        }
+        .delivery-box h2 { margin-top: 0; font-size: 20px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; font-size: 13px; margin-bottom: 5px; color: #555; }
+        
+        /* Mobile friendly inputs */
+        input, textarea { 
+            width: 100%; 
+            padding: 12px; 
+            border: 1px solid #ddd; 
+            border-radius: 6px; 
+            font-size: 16px; /* 16px prevents iOS zoom-in */
+            box-sizing: border-box; 
+        }
+        
+        /* Grid for City/State/Pincode */
+        .row-grid { display: flex; flex-direction: column; gap: 10px; }
+
+        .pay-secure-btn {
+            width: 100%; 
+            background: var(--pay-blue); 
+            color: white; 
+            border: none; 
+            padding: 15px; 
+            border-radius: 8px; 
+            font-size: 16px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            margin-top: 20px;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+
+        /* DESKTOP VIEW ADJUSTMENTS */
+        @media (min-width: 768px) {
+            .container { flex-direction: row; margin: 40px auto; }
+            .row-grid { flex-direction: row; }
+            .order-summary-panel, .delivery-box { padding: 30px; }
+            input, textarea { font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="order-summary-panel">
+        <h2>Order Summary</h2>
+        <div style="margin-top: 20px;">
+            {% for pid, item in cart.items() %}
+            <div class="summary-item">
+                <span>{{ item.name }} (Qty: {{ item.quantity }})</span>
+                <span>₹{{ item.price * item.quantity }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="total-row">
+            <span>Total</span>
+            <span>₹{{ amount }}</span>
+        </div>
+    </div>
+
+    <div class="delivery-box">
+        <h2>Delivery Details</h2>
+        <form id="payment-form">
+            <div class="form-group">
+                <label>Full Name *</label>
+                <input type="text" id="cust_name" value="{{ user_name }}" required>
+            </div>
+            <div class="form-group">
+                <label>Phone Number *</label>
+                <input type="text" id="cust_phone" placeholder="10-digit mobile number" required>
+            </div>
+            <div class="form-group">
+                <label>Address *</label>
+                <textarea id="cust_address" rows="3" placeholder="House no, Street, Area" required></textarea>
+            </div>
+            <div class="row-grid">
+                <div><label>City *</label><input type="text" id="cust_city" required></div>
+                <div><label>State *</label><input type="text" id="cust_state" required></div>
+                <div><label>Pincode *</label><input type="text" id="cust_pincode" required></div>
+            </div>
+
+            <button type="button" class="pay-secure-btn" id="rzp-button">
+                Pay ₹{{ amount }} Securely
+            </button>
+        </form>
+    </div>
+</div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+var options = {
+    "key": "{{ key_id }}", 
+    "amount": "{{ amount * 100 }}", 
+    "currency": "INR",
+    "name": "SmartCart",
+    "order_id": "{{ order_id }}",
+    "handler": function (response){
+        var form = document.createElement("form");
+        form.method = "POST";
+        form.action = "/verify-payment";
+        
+        var fields = {
+            razorpay_payment_id: response.razorpay_payment_id,
+            razorpay_order_id: response.razorpay_order_id,
+            razorpay_signature: response.razorpay_signature,
+            phone: document.getElementById('cust_phone').value,
+            address: document.getElementById('cust_address').value,
+            city: document.getElementById('cust_city').value,
+            state: document.getElementById('cust_state').value,
+            pincode: document.getElementById('cust_pincode').value
+        };
+
+        for (var key in fields) {
+            var input = document.createElement("input");
+            input.type = "hidden";
+            input.name = key;
+            input.value = fields[key];
+            form.appendChild(input);
+        }
+        document.body.appendChild(form);
+        form.submit();
+    }
+};
+
+var rzp1 = new Razorpay(options);
+document.getElementById('rzp-button').onclick = function(e){
+    if(!document.getElementById('cust_phone').value || !document.getElementById('cust_address').value){
+        alert("Please fill delivery details!");
+        return;
+    }
+    rzp1.open();
+    e.preventDefault();
+}
+</script>
+</body>
+</html>

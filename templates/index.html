@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartCart | Shop Online</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --nav-dark: #131921;
+            --nav-secondary: #232f3e;
+            --amazon-orange: #febd69;
+            --amazon-yellow: #f0c14b;
+            --bg-gray: #eaeded;
+            --text-dark: #111;
+        }
+
+        * { box-sizing: border-box; }
+        body { font-family: "Segoe UI", Arial, sans-serif; margin: 0; background-color: var(--bg-gray); color: var(--text-dark); overflow-x: hidden; }
+
+        /* --- HEADER NAVIGATION --- */
+        header { background-color: var(--nav-dark); color: white; position: sticky; top: 0; z-index: 1000; }
+        
+        .nav-top { 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between; 
+            padding: 10px 15px; 
+            gap: 10px;
+        }
+        
+        .logo { font-size: 20px; font-weight: bold; color: white; text-decoration: none; white-space: nowrap; }
+        .logo span { color: var(--amazon-orange); }
+
+        .nav-links { display: flex; gap: 12px; font-size: 13px; align-items: center; }
+        .nav-links a { color: white; text-decoration: none; font-weight: 500; }
+        .admin-link { border: 1px solid #777; padding: 3px 8px; border-radius: 3px; font-size: 11px; }
+
+        /* Mobile Search Row */
+        .nav-search-row { background-color: var(--nav-dark); padding: 0 10px 10px 10px; display: flex; justify-content: center; }
+        .search-container { flex-grow: 1; display: flex; height: 40px; }
+        
+        .search-container select { 
+            border-radius: 4px 0 0 4px; border: none; padding: 0 5px; 
+            background: #f3f3f3; color: #555; cursor: pointer; border-right: 1px solid #ccc;
+            font-size: 12px; max-width: 60px;
+        }
+        .search-container input { flex-grow: 1; border: none; padding: 0 12px; font-size: 14px; outline: none; width: 100%; }
+        .search-container button { 
+            background: var(--amazon-orange); border: none; border-radius: 0 4px 4px 0; 
+            width: 45px; cursor: pointer; font-size: 16px;
+        }
+
+        /* --- HERO --- */
+        .hero { 
+            background: linear-gradient(to bottom, rgba(0,0,0,0) 50%, var(--bg-gray) 100%), 
+                        url('https://images-eu.ssl-images-amazon.com/images/G/31/img22/Electronics/BAU/Page/Revamp/Creatives/PC_Hero_3000x1200_1._CB605481545_.jpg');
+            background-size: cover; background-position: center; 
+            height: 120px; 
+        }
+
+        /* --- CONTAINER & GRID --- */
+        .container { width: 100%; max-width: 1450px; margin: -40px auto 20px; padding: 0 10px; position: relative; z-index: 10; }
+
+        .section-header { 
+            background: white; padding: 12px 15px; font-size: 18px; font-weight: bold; 
+            border-radius: 4px 4px 0 0; border-bottom: 1px solid #eee;
+        }
+
+        .product-grid { 
+            display: grid; 
+            grid-template-columns: repeat(2, 1fr); 
+            gap: 10px; 
+            background: #fff; 
+            padding: 10px; 
+            border-radius: 0 0 4px 4px;
+        }
+
+        .card { 
+            background: white; padding: 10px; border: 1px solid #f3f3f3; 
+            display: flex; flex-direction: column; justify-content: space-between;
+        }
+        .card img { width: 100%; height: 130px; object-fit: contain; margin-bottom: 8px; }
+        .card h3 { font-size: 13px; color: #007185; margin: 0 0 4px 0; height: 32px; overflow: hidden; line-height: 1.2; }
+        .price { font-size: 17px; font-weight: bold; margin-bottom: 8px; }
+        .rating { color: #ffa41c; font-size: 11px; margin-bottom: 6px; }
+
+        .btn-amazon { 
+            background: linear-gradient(to bottom, #f7dfa5, #f0c14b); 
+            border: 1px solid #a88734; border-radius: 3px; padding: 8px 4px; 
+            cursor: pointer; font-size: 12px; font-weight: 500; text-align: center;
+            width: 100%;
+        }
+
+        /* --- DESKTOP ADJUSTMENTS --- */
+        @media (min-width: 768px) {
+            .nav-top { padding: 10px 30px; }
+            .logo { font-size: 24px; }
+            .nav-links { gap: 20px; font-size: 14px; }
+            .search-container select { max-width: 100px; padding: 0 10px; }
+            .hero { height: 200px; }
+            .container { margin-top: -80px; padding: 0 20px; }
+            .product-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px; padding: 20px; }
+            .card img { height: 180px; }
+            .card h3 { font-size: 14px; }
+            .btn-amazon { font-size: 13px; }
+        }
+
+        /* --- FOOTER --- */
+        footer { background-color: var(--nav-secondary); color: white; margin-top: 30px; }
+        .copyright { 
+            background-color: var(--nav-dark); text-align: center; padding: 20px; 
+            font-size: 12px; color: #ccc; border-top: 1px solid #3a4553; 
+        }
+
+        /* ABOUT MODAL STYLE */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            max-width: 450px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="nav-top">
+            <a href="/" class="logo">Smart<span>Cart</span></a>
+            <div class="nav-links">
+                <a href="javascript:void(0)" onclick="toggleAbout()">About</a>
+                
+                {% if session.get('user_id') %}
+                    <a href="/user-dashboard">Account</a>
+                    <a href="/user-logout">Logout</a>
+                {% else %}
+                    <a href="/user-login">Sign In</a>
+                    <a href="/admin-login" class="admin-link">Admin</a>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="nav-search-row">
+            <form class="search-container" method="GET" action="/">
+                <select name="category">
+                    <option value="All Categories">All</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.category }}">{{ cat.category }}</option>
+                    {% endfor %}
+                </select>
+                <input type="text" name="search" placeholder="Search products..." value="{{ request.args.get('search', '') }}">
+                <button type="submit"><i class="fa fa-search"></i></button>
+            </form>
+        </div>
+    </header>
+
+    <div class="hero"></div>
+
+    <div class="container">
+        <div class="section-header">Featured Deals</div>
+        <div class="product-grid">
+            {% for p in products %}
+            <div class="card">
+                <div>
+                    <img src="/static/uploads/product_images/{{ p.image }}" alt="{{ p.name }}">
+                    <h3>{{ p.name }}</h3>
+                    <div class="rating"><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star-half-alt"></i></div>
+                    <div class="price">₹{{ p.price }}</div>
+                </div>
+                <button onclick="addToCart('{{ p.product_id }}')" class="btn-amazon">Add to Cart</button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div id="aboutModal" class="modal">
+        <div class="modal-content">
+            <h3 style="color: var(--nav-secondary); border-bottom: 2px solid var(--amazon-orange); padding-bottom: 10px;">SmartCart Development</h3>
+            <p style="text-align: left; font-size: 14px; line-height: 1.6; color: #333;">
+                This E-commerce platform is built using the <b>Python Flask</b> framework for backend routing and <b>MySQL</b> for secure database management.<br><br>
+                The frontend is designed with <b>HTML5, CSS3, and JavaScript</b> to provide a responsive shopping experience across all devices.<br><br>
+                Key features include <b>Bcrypt encryption</b> for security and <b>SMTP integration</b> for automated email OTP verification during registration.
+            </p>
+            <button onclick="toggleAbout()" style="background: var(--amazon-yellow); border: 1px solid #a88734; padding: 8px 20px; cursor: pointer; border-radius: 3px; font-weight: bold; margin-top: 10px;">Close</button>
+        </div>
+    </div>
+
+    <footer>
+        <div class="copyright">
+            © 2026 SmartCart | Developed by <b>Devarapalli Pavankumar</b>
+        </div>
+    </footer>
+
+    <script>
+    function addToCart(productId) {
+        fetch(`/user/add-to-cart-ajax/${productId}`)
+        .then(res => res.json())
+        .then(data => {
+            if(data.error) { window.location.href="/user-login"; }
+            else { alert("✔ " + data.message); }
+        });
+    }
+
+    function toggleAbout() {
+        const modal = document.getElementById('aboutModal');
+        modal.style.display = (modal.style.display === 'flex') ? 'none' : 'flex';
+    }
+
+    // Close modal if user clicks outside of it
+    window.onclick = function(event) {
+        const modal = document.getElementById('aboutModal');
+        if (event.target == modal) { modal.style.display = "none"; }
+    }
+    </script>
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login | SmartCart Central</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --admin-dark: #131921;
+            --admin-blue: #232f3e;
+            --accent-orange: #febd69;
+            --text-main: #111;
+            --bg-body: #f0f2f2;
+            --error: #c40000;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background-color: white; 
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 0 15px; /* Added padding for mobile screen edges */
+        }
+
+        /* Logo Header */
+        .header-logo {
+            margin-top: 25px;
+            margin-bottom: 15px;
+            font-size: 28px;
+            font-weight: bold;
+            color: #000;
+            text-decoration: none;
+        }
+        .header-logo span { color: #f90; }
+
+        .login-card {
+            width: 100%;
+            max-width: 350px; /* Limits size on desktop */
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 20px 20px;
+            background: white;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 400;
+            margin: 0 0 15px 0;
+            color: var(--text-main);
+        }
+
+        .flash-messages {
+            color: var(--error);
+            font-size: 13px;
+            margin-bottom: 15px;
+            background: #fffafa;
+            border: 1px solid var(--error);
+            padding: 10px;
+            border-radius: 4px;
+        }
+
+        .form-group { margin-bottom: 15px; position: relative; }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #111;
+        }
+
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px 10px; /* Increased padding for touch targets */
+            border: 1px solid #a6a6a6;
+            border-radius: 3px;
+            font-size: 16px; /* 16px prevents iOS auto-zoom on focus */
+            outline: none;
+            transition: border-color 0.2s;
+            
+        }
+
+        input:focus {
+            border-color: #e77600;
+            box-shadow: 0 0 3px 2px rgba(228, 121, 17, .5);
+        }
+
+        .btn-access {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(to bottom, #f7dfa5, #f0c14b);
+            border: 1px solid #a88734;
+            border-radius: 3px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-top: 10px;
+            box-shadow: 0 1px 0 rgba(255,255,255,.4) inset;
+        }
+
+        .btn-access:active { background: #f0c14b; }
+
+        .forgot-link {
+            float: right;
+            font-size: 12px;
+            color: #0066c0;
+            text-decoration: none;
+        }
+
+        .footer-info {
+            width: 100%;
+            max-width: 350px;
+            margin-top: 25px;
+            text-align: center;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            color: #767676;
+            font-size: 12px;
+            margin-bottom: 20px;
+        }
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid #e7e7e7;
+        }
+        .divider:not(:empty)::before { margin-right: .5em; }
+        .divider:not(:empty)::after { margin-left: .5em; }
+
+        .btn-register {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background: #eff1f3;
+            border: 1px solid #adb1b8;
+            border-radius: 3px;
+            color: #111;
+            text-decoration: none;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .back-home {
+            display: block;
+            margin: 20px 0;
+            color: #0066c0;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        @media (max-width: 360px) {
+            h1 { font-size: 20px; }
+            .login-card { padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <a href="/" class="header-logo">Smart<span>Cart</span></a>
+
+    <div class="login-card">
+        <h1>Admin Sign-In</h1>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for message in messages %}
+                        <div><i class="fa fa-exclamation-triangle"></i> {{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="/admin-login">
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" name="email" placeholder="admin@smartcart.com" required autofocus>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 25px;">
+                <label>
+                    Password 
+                    <a href="/admin/forgot-password" class="forgot-link">Forgot Password?</a>
+                </label>
+                <input type="password" name="password" placeholder="••••••••" required>
+            </div>
+
+            <button type="submit" class="btn-access">Access Admin Dashboard</button>
+        </form>
+
+        <p style="font-size: 11px; color: #555; margin-top: 15px; line-height: 1.4;">
+            By continuing, you agree to SmartCart's Admin Conditions of Use and Privacy Notice.
+        </p>
+    </div>
+
+    <div class="footer-info">
+        <div class="divider">New to Admin Portal?</div>
+        <a href="/admin-signup" class="btn-register">Create your Admin Account</a>
+        <a href="/" class="back-home">← Back to SmartCart Home</a>
+    </div>
+
+    <p style="margin: 20px 0; font-size: 10px; color: #777; text-align: center;">
+        © 2026 SmartCart Admin | Developed by Devarapalli Pavankumar
+    </p>
+
+</body>
+</html>

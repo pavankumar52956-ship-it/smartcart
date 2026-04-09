@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details | Admin Central</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --admin-dark: #131921;
+            --admin-blue: #232f3e;
+            --accent-orange: #febd69;
+            --bg-body: #f0f2f2;
+            --text-main: #111;
+            --success: #067D62;
+        }
+
+        * { box-sizing: border-box; }
+        body { 
+            font-family: "Segoe UI", Arial, sans-serif; 
+            margin: 0; 
+            background-color: var(--bg-body); 
+            color: var(--text-main); 
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Responsive Admin Header */
+        header {
+            background-color: var(--admin-dark);
+            color: white;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .logo { font-size: 18px; font-weight: bold; color: white; text-decoration: none; }
+        .logo span { color: var(--accent-orange); }
+        .admin-tag { background: #37475a; padding: 2px 6px; border-radius: 3px; font-size: 10px; margin-left: 5px; }
+
+        .container { 
+            width: 100%;
+            max-width: 1000px; 
+            margin: 20px auto; 
+            padding: 0 15px; 
+            flex: 1;
+        }
+
+        .product-card {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column; /* Stacked by default for mobile */
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        /* Top: Image Section */
+        .image-viewer {
+            width: 100%;
+            background: #fff;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 1px solid #eee;
+        }
+        .image-viewer img {
+            max-width: 100%;
+            height: auto;
+            max-height: 250px; /* Controlled height for mobile */
+            object-fit: contain;
+        }
+
+        /* Bottom: Info Section */
+        .details-viewer {
+            width: 100%;
+            padding: 20px;
+        }
+
+        .breadcrumb {
+            font-size: 11px;
+            color: #565959;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        h1 { margin: 0 0 8px 0; font-size: 20px; font-weight: 600; line-height: 1.2; }
+        
+        .price-row {
+            font-size: 22px;
+            color: #B12704;
+            margin: 10px 0;
+            display: flex;
+            align-items: baseline;
+        }
+        .price-row span { font-size: 14px; margin-right: 2px; }
+
+        .data-table {
+            width: 100%;
+            margin-top: 15px;
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+        }
+
+        .data-row {
+            display: flex;
+            flex-direction: column; /* Stack label and value for mobile */
+            margin-bottom: 12px;
+            font-size: 14px;
+            gap: 2px;
+        }
+        .label {
+            font-weight: bold;
+            color: #555;
+            font-size: 12px;
+        }
+        .value {
+            color: #111;
+            line-height: 1.4;
+        }
+
+        .action-bar {
+            margin-top: 25px;
+            display: flex;
+            flex-direction: column; /* Stack buttons for mobile */
+            gap: 12px;
+        }
+
+        .btn-edit {
+            background: linear-gradient(to bottom, #f7dfa5, #f0c14b);
+            border: 1px solid #a88734;
+            padding: 12px;
+            border-radius: 3px;
+            text-decoration: none;
+            color: #111;
+            font-size: 14px;
+            font-weight: bold;
+            text-align: center;
+            box-shadow: 0 1px 0 rgba(255,255,255,.4) inset;
+        }
+        
+        .btn-back {
+            color: #0066c0;
+            text-decoration: none;
+            font-size: 13px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        /* Desktop Adjustments */
+        @media (min-width: 768px) {
+            header { padding: 12px 5%; }
+            .logo { font-size: 20px; }
+            .container { margin: 40px auto; padding: 0 20px; }
+            .product-card { flex-direction: row; }
+            .image-viewer { width: 40%; border-right: 1px solid #eee; border-bottom: none; padding: 40px; }
+            .image-viewer img { max-height: 400px; }
+            .details-viewer { width: 60%; padding: 40px; }
+            h1 { font-size: 28px; }
+            .data-row { flex-direction: row; gap: 0; }
+            .label { width: 140px; font-size: 14px; }
+            .action-bar { flex-direction: row; align-items: center; }
+            .btn-edit { width: auto; padding: 8px 25px; }
+            .btn-back { text-align: left; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="/admin-dashboard" class="logo">Smart<span>Cart</span> <span class="admin-tag">Admin</span></a>
+        <a href="/admin/item-list" style="color: white; text-decoration: none; font-size: 12px;"><i class="fa fa-arrow-left"></i> Inventory</a>
+    </header>
+
+    <div class="container">
+        <div class="product-card">
+            <div class="image-viewer">
+                <img src="/static/uploads/product_images/{{ product.image }}" alt="{{ product.name }}">
+            </div>
+
+            <div class="details-viewer">
+                <div class="breadcrumb">Department > {{ product.category }}</div>
+                <h1>{{ product.name }}</h1>
+                
+                <div class="price-row">
+                    <span>₹</span>{{ product.price }}
+                </div>
+
+                <div class="data-table">
+                    <div class="data-row">
+                        <div class="label">Internal ID</div>
+                        <div class="value">#SKU-{{ product.product_id }}</div>
+                    </div>
+                    <div class="data-row">
+                        <div class="label">Category</div>
+                        <div class="value">{{ product.category }}</div>
+                    </div>
+                    <div class="data-row">
+                        <div class="label">Availability</div>
+                        <div class="value" style="color: var(--success); font-weight: bold;">Listed & Active</div>
+                    </div>
+                    <div class="data-row" style="margin-top: 10px;">
+                        <div class="label">Product Summary</div>
+                        <div class="value">{{ product.description }}</div>
+                    </div>
+                </div>
+
+                <div class="action-bar">
+                    <a href="/admin/update-item/{{ product.product_id }}" class="btn-edit">
+                        <i class="fa fa-edit"></i> Edit This Product
+                    </a>
+                    <a href="/admin/item-list" class="btn-back">Return to Inventory</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <p style="text-align: center; margin: 30px 0; font-size: 10px; color: #777;">
+        © 2026 SmartCart | Fulfillment Central | Developed by Devarapalli Pavankumar
+    </p>
+
+</body>
+</html>

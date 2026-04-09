@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Tax Invoice - #{{ order.order_id }}</title>
+    <style>
+        /* PDF specific sizing - Reduced margins to fit one page */
+        @page { 
+            size: A4; 
+            margin: 10mm; 
+        }
+        
+        body { 
+            font-family: Arial, sans-serif; 
+            color: #111; 
+            line-height: 1.2; /* Tighter line height */
+            margin: 0;
+            padding: 0;
+            font-size: 11px; /* Slightly smaller base font */
+        }
+
+        .invoice-container {
+            width: 100%;
+            margin: auto;
+        }
+
+        /* Amazon Style Header */
+        .header-section {
+            display: table;
+            width: 100%;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+        }
+
+        .logo-area { display: table-cell; width: 50%; vertical-align: middle; }
+        .invoice-title-area { display: table-cell; width: 50%; text-align: right; vertical-align: middle; }
+
+        .brand-name { font-size: 20px; font-weight: bold; color: #000; }
+        .brand-name span { color: #f90; }
+        .tax-invoice-label { font-size: 14px; font-weight: bold; color: #555; }
+
+        /* Address Grid */
+        .address-table { width: 100%; margin-bottom: 15px; border-collapse: collapse; }
+        .address-col { width: 50%; vertical-align: top; }
+        
+        .section-heading { 
+            font-weight: bold; 
+            border-bottom: 1px solid #ddd; 
+            margin-bottom: 5px; 
+            padding-bottom: 2px;
+            text-transform: uppercase;
+            font-size: 10px;
+        }
+
+        /* Order Details Box */
+        .order-meta {
+            background: #f9f9f9;
+            border: 1px solid #eee;
+            padding: 8px;
+            margin-bottom: 15px;
+            display: table;
+            width: 100%;
+        }
+        .meta-item { display: table-cell; width: 33%; }
+        .meta-item b { display: block; font-size: 9px; color: #666; }
+
+        /* Items Table */
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+            table-layout: fixed; /* Ensures table stays within page width */
+        }
+        .items-table th {
+            background: #f3f3f3;
+            border: 1px solid #ccc;
+            padding: 6px;
+            text-align: left;
+            font-size: 10px;
+        }
+        .items-table td {
+            border: 1px solid #ccc;
+            padding: 6px;
+            vertical-align: top;
+            word-wrap: break-word;
+        }
+
+        /* Prevent page breaks inside rows */
+        tr, td { page-break-inside: avoid; }
+
+        /* Totals Area */
+        .totals-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 5px;
+        }
+        .totals-table td { padding: 3px 8px; text-align: right; }
+        .total-row { font-size: 12px; font-weight: bold; border-top: 1px solid #000; }
+
+        .footer {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 9px;
+            color: #666;
+            border-top: 1px solid #eee;
+            padding-top: 8px;
+        }
+        
+        .signature-box {
+            margin-top: 15px;
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+
+<div class="invoice-container">
+    <div class="header-section">
+        <div class="logo-area">
+            <div class="brand-name">Smart<span>Cart</span></div>
+        </div>
+        <div class="invoice-title-area">
+            <div class="tax-invoice-label">Tax Invoice/Bill of Supply</div>
+            <div style="font-size: 9px;">(Original for Recipient)</div>
+        </div>
+    </div>
+
+    <table class="address-table">
+        <tr>
+            <td class="address-col">
+                <div class="section-heading">Sold By:</div>
+                <b>SmartCart India Pvt Ltd</b><br>
+                Plot No. 12, ITI College Road,<br>
+                Tenali, Andhra Pradesh - 522201<br>
+                <b>GST No:</b> 37AAAAA0000A1Z5
+            </td>
+            <td class="address-col" style="padding-left: 20px; border-left: 1px solid #eee;">
+                <div class="section-heading">Billing Address:</div>
+                <b>{{ user_name }}</b><br>
+                Registered SmartCart User<br>
+                Email: {{ session.get('user_email', 'N/A') }}<br>
+                State Code: 37 (Andhra Pradesh)
+            </td>
+        </tr>
+    </table>
+
+    <div class="order-meta">
+        <div class="meta-item">
+            <b>Order Number:</b>
+            #{{ order.order_id }}
+        </div>
+        <div class="meta-item">
+            <b>Order Date:</b>
+            {{ order.created_at }}
+        </div>
+        <div class="meta-item">
+            <b>Status:</b>
+            {{ order.payment_status }}
+        </div>
+    </div>
+
+    <table class="items-table">
+        <thead>
+            <tr>
+                <th style="width: 8%;">Sl. No</th>
+                <th style="width: 52%;">Description</th>
+                <th style="width: 10%; text-align: center;">Price</th>
+                <th style="width: 10%; text-align: center;">Qty</th>
+                <th style="width: 10%; text-align: center;">Net</th>
+                <th style="width: 10%; text-align: right;">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td style="text-align: center;">{{ loop.index }}</td>
+                <td><b>{{ item.product_name }}</b></td>
+                <td style="text-align: center;">₹{{ item.price }}</td>
+                <td style="text-align: center;">{{ item.quantity }}</td>
+                <td style="text-align: center;">₹{{ item.price * item.quantity }}</td>
+                <td style="text-align: right;">₹{{ item.price * item.quantity }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <table class="totals-table">
+        <tr>
+            <td style="width: 80%;">Subtotal:</td>
+            <td style="width: 20%;">₹{{ order.amount }}</td>
+        </tr>
+        <tr>
+            <td>Shipping:</td>
+            <td style="color: green;">FREE</td>
+        </tr>
+        <tr class="total-row">
+            <td>Grand Total:</td>
+            <td>₹{{ order.amount }}</td>
+        </tr>
+    </table>
+
+    <div style="margin-top: 15px; font-size: 10px;">
+        <b>Amount in Words:</b> Rupees {{ order.amount }} Only
+    </div>
+
+    <div class="signature-box">
+        <p style="font-size: 10px; margin-bottom: 5px;">For SmartCart India Pvt Ltd:</p>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/f/f8/Signature_of_Zhu_Ziqing.svg" width="80" style="filter: grayscale(1);"><br>
+        <b style="font-size: 10px;">Authorized Signatory</b>
+    </div>
+
+    <div class="footer">
+        <p>This is a computer-generated invoice and does not require a physical signature.</p>
+        <p>SmartCart Pvt Ltd | Tenali, Andhra Pradesh</p>
+    </div>
+</div>
+
+</body>
+</html>

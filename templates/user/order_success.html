@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Confirmed - SmartCart</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --nav-dark: #131921;
+            --nav-secondary: #232f3e;
+            --amazon-orange: #febd69;
+            --amazon-yellow: #f0c14b;
+            --amazon-border: #a88734;
+            --bg-gray: #eaeded;
+            --text-dark: #111;
+            --link-blue: #007185;
+            --success-green: #007600;
+        }
+
+        * { box-sizing: border-box; }
+        body { 
+            font-family: "Segoe UI", Arial, sans-serif; 
+            margin: 0; 
+            background-color: white; 
+            color: var(--text-dark); 
+            font-size: 13px;
+        }
+
+        /* --- DESKTOP NAVBAR (DEFAULT) --- */
+        header { background-color: var(--nav-dark); color: white; position: sticky; top: 0; z-index: 1000; }
+        .nav-main { display: flex; align-items: center; padding: 8px 15px; gap: 15px; }
+        
+        .logo { font-size: 19px; font-weight: bold; color: white; text-decoration: none; white-space: nowrap; }
+        .logo span { color: var(--amazon-orange); }
+
+        .search-container { flex-grow: 1; display: flex; height: 34px; }
+        .search-container select { border-radius: 4px 0 0 4px; border: none; padding: 0 8px; background: #f3f3f3; color: #555; cursor: pointer; border-right: 1px solid #ccc; font-size: 12px; }
+        .search-container input { flex-grow: 1; border: none; padding: 0 12px; font-size: 13px; outline: none; }
+        .search-container button { background: var(--amazon-orange); border: none; border-radius: 0 4px 4px 0; width: 45px; cursor: pointer; font-size: 16px; }
+
+        .nav-right { display: flex; gap: 18px; font-size: 11px; align-items: center; }
+        .nav-right a { color: white; text-decoration: none; }
+        .nav-right b { display: block; font-size: 12px; }
+
+        .nav-sub { background-color: var(--nav-secondary); padding: 8px 20px; display: flex; gap: 15px; font-size: 13px; align-items: center; }
+        .nav-sub a { color: white; text-decoration: none; display: flex; align-items: center; gap: 4px; }
+
+        /* --- CONTENT --- */
+        .container { max-width: 850px; margin: 20px auto; padding: 0 15px; padding-bottom: 50px; }
+        .success-banner { border: 1px solid #ddd; border-radius: 8px; padding: 18px; margin-bottom: 20px; display: flex; gap: 15px; align-items: flex-start; }
+        .success-banner i { color: var(--success-green); font-size: 24px; }
+        .success-banner h2 { margin: 0 0 8px 0; color: var(--success-green); font-size: 18px; }
+        .success-banner p { margin: 0; font-size: 13px; line-height: 1.5; }
+
+        .order-details-card { border: 1px solid #ddd; border-radius: 8px; overflow: hidden; }
+        .order-header { background: #F0F2F2; padding: 10px 15px; border-bottom: 1px solid #ddd; display: flex; justify-content: space-between; font-size: 12px; }
+        .receipt-body { padding: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+        th { text-align: left; font-size: 11px; color: #565959; text-transform: uppercase; border-bottom: 1px solid #eee; padding-bottom: 8px; }
+        td { padding: 12px 0; border-bottom: 1px solid #eee; font-size: 13px; }
+        .total-row { text-align: right; padding-top: 15px; font-size: 13px; }
+        .total-row b { font-size: 18px; color: #B12704; }
+
+        .btn-amazon { background: linear-gradient(to bottom, #f7dfa5, #f0c14b); border: 1px solid var(--amazon-border); border-radius: 8px; padding: 8px 18px; text-decoration: none; color: #111; font-size: 12px; font-weight: 500; display: inline-block; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-right: 8px; }
+        .btn-white { background: #fff; border: 1px solid var(--amazon-border); border-radius: 8px; padding: 8px 18px; text-decoration: none; color: #111; font-size: 12px; display: inline-block; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+
+        .bottom-nav { display: none; }
+
+        /* ==========================================
+           MOBILE FIT VIEW (ONLY BELOW 768px)
+           ========================================== */
+        @media (max-width: 767px) {
+            body { padding-bottom: 75px; }
+            .nav-main { flex-wrap: wrap; padding: 10px; justify-content: space-between; }
+            .search-container { order: 3; flex-basis: 100%; margin-top: 10px; }
+            .search-container select { display: none; }
+            .nav-right a:not(.sign-out-link) { display: none; }
+            .nav-sub { padding: 10px 15px; overflow-x: auto; white-space: nowrap; }
+
+            .success-banner { flex-direction: column; text-align: center; align-items: center; }
+            .order-header { flex-direction: column; gap: 5px; text-align: center; }
+
+            .bottom-nav { 
+                display: flex; position: fixed; bottom: 0; left: 0; right: 0; 
+                height: 60px; background: var(--nav-dark); border-top: 1px solid #3a4553; 
+                justify-content: space-around; align-items: center; z-index: 2000; 
+            }
+            .nav-item { text-align: center; color: #ccc; text-decoration: none; font-size: 10px; flex: 1; }
+            .nav-item i { font-size: 20px; display: block; margin-bottom: 2px; }
+            .nav-item.active { color: var(--amazon-orange); }
+            .badge { position: absolute; top: -5px; right: -8px; background: var(--amazon-orange); color: #000; border-radius: 50%; padding: 1px 5px; font-size: 9px; font-weight: bold; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="nav-main">
+        <a href="/user-dashboard" class="logo">Smart<span>Cart</span></a>
+        
+        <form class="search-container" method="GET" action="/user-dashboard">
+            <select name="category">
+                <option value="All Categories">All</option>
+                {% for cat in categories %}
+                <option value="{{ cat.category }}">{{ cat.category }}</option>
+                {% endfor %}
+            </select>
+            <input type="text" name="search" placeholder="Search SmartCart...">
+            <button type="submit"><i class="fa fa-search"></i></button>
+        </form>
+
+        <div class="nav-right">
+            <a href="/user/profile">Hello, {{ user_name }}<br><b>Account</b></a>
+            <a href="/user/my-orders">Returns<br><b>& Orders</b></a>
+            <a href="/user/cart" style="position: relative;">
+                <i class="fa fa-shopping-cart" style="font-size: 20px;"></i>
+                <span class="badge" style="position:absolute; top:-5px; right:-8px; background:var(--amazon-orange); border-radius:50%; padding:1px 5px; font-size:9px; color:#000;">{{ session.get('cart', {})|length }}</span>
+                <b>Cart</b>
+            </a>
+            <a href="/user-logout" class="sign-out-link" style="color: #ff9900;">Sign<br><b>Out</b></a>
+        </div>
+    </div>
+
+    <div class="nav-sub">
+        <a href="/user-dashboard"><i class="fa fa-bars"></i> All</a>
+        {% for cat in categories %}
+        <a href="/user-dashboard?category={{ cat.category }}">
+            {{ cat.category }}
+        </a>
+        {% endfor %}
+    </div>
+</header>
+
+<div class="container">
+    <div class="success-banner">
+        <i class="fa fa-check-circle"></i>
+        <div>
+            <h2>Thank you, your order has been placed.</h2>
+            <p>An email confirmation has been sent to you. New! Get shipment notifications on your mobile with the SmartCart app.</p>
+            <p style="margin-top: 8px;"><b>Estimated delivery:</b> 3-5 Business Days</p>
+        </div>
+    </div>
+
+    <div class="order-details-card">
+        <div class="order-header">
+            <span>Order <b>#{{ order.order_id }}</b></span>
+            <span>Placed on <b>{{ order.created_at }}</b></span>
+        </div>
+        <div class="receipt-body">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Product Name</th>
+                        <th style="text-align: center;">Qty</th>
+                        <th style="text-align: right;">Price</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for it in items %}
+                    <tr>
+                        <td>{{ it.product_name }}</td>
+                        <td style="text-align: center;">{{ it.quantity }}</td>
+                        <td style="text-align: right;">₹{{ it.price }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="total-row">
+                Subtotal: ₹{{ order.amount }}<br>
+                Shipping: <span style="color: var(--success-green);">FREE</span><br>
+                <div style="margin-top: 8px;">Order Total: <b>₹{{ order.amount }}</b></div>
+            </div>
+        </div>
+    </div>
+
+    <div style="margin-top: 20px; text-align: center;">
+        <a href="/user/download-invoice/{{ order.order_id }}" class="btn-amazon">Download Invoice</a>
+        <a href="/user-dashboard" class="btn-white">Continue Shopping</a>
+    </div>
+</div>
+
+<div class="bottom-nav">
+    <a href="/user-dashboard" class="nav-item"><i class="fa fa-home"></i>Home</a>
+    <a href="/user/cart" class="nav-item">
+        <div style="position: relative; display: inline-block;">
+            <i class="fa fa-shopping-cart"></i>
+            <span class="badge">{{ session.get('cart', {})|length }}</span>
+        </div>
+        <br>Cart
+    </a>
+    <a href="/user/my-orders" class="nav-item"><i class="fa fa-box"></i>Orders</a>
+    <a href="/user/profile" class="nav-item"><i class="fa fa-user"></i>Account</a>
+</div>
+
+</body>
+</html>

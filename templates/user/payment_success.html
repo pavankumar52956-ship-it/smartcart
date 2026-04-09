@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Successful - SmartCart</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --nav-dark: #131921;
+            --nav-secondary: #232f3e;
+            --amazon-orange: #febd69;
+            --amazon-yellow: #f0c14b;
+            --amazon-border: #a88734;
+            --bg-gray: #eaeded;
+            --text-dark: #111;
+            --link-blue: #007185;
+            --success-green: #007600;
+        }
+
+        * { box-sizing: border-box; }
+        body { 
+            font-family: "Segoe UI", Arial, sans-serif; 
+            margin: 0; 
+            background-color: white; 
+            color: var(--text-dark); 
+            font-size: 13px;
+        }
+
+        /* --- DESKTOP NAVBAR (DEFAULT) --- */
+        header { background-color: var(--nav-dark); color: white; position: sticky; top: 0; z-index: 1000; }
+        .nav-main { display: flex; align-items: center; padding: 8px 15px; gap: 15px; }
+        
+        .logo { font-size: 19px; font-weight: bold; color: white; text-decoration: none; white-space: nowrap; }
+        .logo span { color: var(--amazon-orange); }
+
+        .search-container { flex-grow: 1; display: flex; height: 34px; }
+        .search-container select { border-radius: 4px 0 0 4px; border: none; padding: 0 8px; background: #f3f3f3; color: #555; cursor: pointer; border-right: 1px solid #ccc; font-size: 12px; }
+        .search-container input { flex-grow: 1; border: none; padding: 0 12px; font-size: 13px; outline: none; }
+        .search-container button { background: var(--amazon-orange); border: none; border-radius: 0 4px 4px 0; width: 45px; cursor: pointer; font-size: 16px; }
+
+        .nav-right { display: flex; gap: 18px; font-size: 11px; align-items: center; }
+        .nav-right a { color: white; text-decoration: none; line-height: 1.2; }
+        .nav-right b { display: block; font-size: 12px; }
+
+        .nav-sub { background-color: var(--nav-secondary); padding: 8px 20px; display: flex; gap: 15px; font-size: 13px; align-items: center; }
+        .nav-sub a { color: white; text-decoration: none; display: flex; align-items: center; gap: 4px; }
+
+        /* --- PAYMENT CONTENT --- */
+        .container { max-width: 550px; margin: 30px auto; padding: 0 15px; text-align: center; padding-bottom: 50px; }
+        .success-card { border: 1px solid #ddd; border-radius: 8px; padding: 30px; background: #fff; }
+        .success-icon { color: var(--success-green); font-size: 45px; margin-bottom: 15px; }
+        
+        h1 { font-size: 20px; color: var(--success-green); margin: 0 0 10px 0; font-weight: 500; }
+        p { font-size: 13px; line-height: 1.5; color: #333; margin-bottom: 20px; }
+
+        .transaction-box { background: #fcfcfc; border: 1px solid #eee; border-radius: 8px; padding: 15px; text-align: left; margin-bottom: 25px; }
+        .t-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 12px; }
+        .t-label { color: #565959; }
+        .t-value { font-weight: bold; color: #111; word-break: break-all; margin-left: 10px; text-align: right; }
+
+        .btn-amazon { background: linear-gradient(to bottom, #f7dfa5, #f0c14b); border: 1px solid var(--amazon-border); border-radius: 8px; padding: 10px 0; text-decoration: none; color: #111; font-size: 13px; font-weight: 500; display: block; width: 100%; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 12px; }
+        .view-orders { font-size: 12px; color: var(--link-blue); text-decoration: none; font-weight: 500; }
+
+        .bottom-nav { display: none; }
+
+        /* ==========================================
+           MOBILE FIT VIEW (ONLY BELOW 768px)
+           ========================================== */
+        @media (max-width: 767px) {
+            body { padding-bottom: 75px; }
+            .nav-main { flex-wrap: wrap; padding: 10px; justify-content: space-between; }
+            .search-container { order: 3; flex-basis: 100%; margin-top: 10px; }
+            .search-container select { display: none; }
+            .nav-right a:not(.sign-out-link) { display: none; }
+            .nav-right { order: 2; margin-left: auto; }
+            .nav-sub { padding: 10px 15px; overflow-x: auto; white-space: nowrap; }
+
+            .success-card { padding: 20px; }
+
+            .bottom-nav { 
+                display: flex; position: fixed; bottom: 0; left: 0; right: 0; 
+                height: 60px; background: var(--nav-dark); border-top: 1px solid #3a4553; 
+                justify-content: space-around; align-items: center; z-index: 2000; 
+            }
+            .nav-item { text-align: center; color: #ccc; text-decoration: none; font-size: 10px; flex: 1; }
+            .nav-item i { font-size: 20px; display: block; margin-bottom: 2px; }
+            .nav-item.active { color: var(--amazon-orange); }
+            
+            .badge { position: absolute; top: -5px; right: -8px; background: var(--amazon-orange); color: #000; border-radius: 50%; padding: 1px 5px; font-size: 9px; font-weight: bold; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="nav-main">
+        <a href="/user-dashboard" class="logo">Smart<span>Cart</span></a>
+        
+        <form class="search-container" method="GET" action="/user-dashboard">
+            <select name="category">
+                <option value="All Categories">All</option>
+                {% for cat in categories %}
+                <option value="{{ cat.category }}">{{ cat.category }}</option>
+                {% endfor %}
+            </select>
+            <input type="text" name="search" placeholder="Search SmartCart...">
+            <button type="submit"><i class="fa fa-search"></i></button>
+        </form>
+
+        <div class="nav-right">
+            <a href="/user/profile">Hello, {{ user_name }}<br><b>Account</b></a>
+            <a href="/user/my-orders">Returns<br><b>& Orders</b></a>
+            <a href="/user/cart" style="position: relative;">
+                <i class="fa fa-shopping-cart" style="font-size: 20px;"></i>
+                <span class="badge" style="position:absolute; top:-5px; right:-8px; background:var(--amazon-orange); border-radius:50%; padding:1px 5px; font-size:9px; color:#000;">{{ session.get('cart', {})|length }}</span>
+                <b>Cart</b>
+            </a>
+            <a href="/user-logout" class="sign-out-link" style="color: #ff9900;">Sign<br><b>Out</b></a>
+        </div>
+    </div>
+
+    <div class="nav-sub">
+        <a href="/user-dashboard"><i class="fa fa-bars"></i> All</a>
+        {% for cat in categories %}
+        <a href="/user-dashboard?category={{ cat.category }}">
+            {{ cat.category }}
+        </a>
+        {% endfor %}
+    </div>
+</header>
+
+<div class="container">
+    <div class="success-card">
+        <i class="fa fa-check-circle success-icon"></i>
+        <h1>Payment Successful!</h1>
+        <p>Thank you for your purchase. Your payment has been processed successfully, and we are now preparing your order for shipment.</p>
+        
+        <div class="transaction-box">
+            <div class="t-row">
+                <span class="t-label">Transaction ID</span>
+                <span class="t-value">{{ payment_id }}</span>
+            </div>
+            <div class="t-row">
+                <span class="t-label">Order Reference</span>
+                <span class="t-value">#{{ order_id }}</span>
+            </div>
+            <div class="t-row">
+                <span class="t-label" style="margin-bottom: 0;">Status</span>
+                <span class="t-value" style="color: var(--success-green);">COMPLETED</span>
+            </div>
+        </div>
+
+        <a href="/user-dashboard" class="btn-amazon">Continue Shopping</a>
+        <a href="/user/my-orders" class="view-orders">View your order history →</a>
+    </div>
+</div>
+
+<div class="bottom-nav">
+    <a href="/user-dashboard" class="nav-item"><i class="fa fa-home"></i>Home</a>
+    <a href="/user/cart" class="nav-item">
+        <div style="position: relative; display: inline-block;">
+            <i class="fa fa-shopping-cart"></i>
+            <span class="badge" style="position:absolute; top:-5px; right:-8px; background:var(--amazon-orange); border-radius:50%; padding:1px 5px; font-size:9px; color:#000;">{{ session.get('cart', {})|length }}</span>
+        </div>
+        <br>Cart
+    </a>
+    <a href="/user/my-orders" class="nav-item"><i class="fa fa-box"></i>Orders</a>
+    <a href="/user/profile" class="nav-item"><i class="fa fa-user"></i>Account</a>
+</div>
+
+</body>
+</html>

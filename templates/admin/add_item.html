@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Product | SmartCart Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --admin-dark: #131921;
+            --admin-blue: #232f3e;
+            --accent-orange: #febd69;
+            --text-main: #111;
+            --bg-body: #f0f2f2;
+            --success: #067D62;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: "Segoe UI", Tahoma, sans-serif;
+            background-color: var(--bg-body);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Responsive Admin Header */
+        header {
+            background-color: var(--admin-dark);
+            color: white;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo { font-size: 18px; font-weight: bold; color: white; text-decoration: none; }
+        .logo span { color: var(--accent-orange); }
+        .admin-tag { background: #37475a; padding: 2px 6px; border-radius: 3px; font-size: 10px; margin-left: 5px; }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px 15px; /* Tighter padding for mobile */
+        }
+
+        .form-card {
+            background: white;
+            width: 100%;
+            max-width: 550px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            padding: 20px; /* Reduced for mobile */
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        h2 {
+            margin-top: 0;
+            font-weight: 500;
+            font-size: 20px; /* Smaller header for mobile */
+            color: var(--text-main);
+            border-bottom: 1px solid #eee;
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+        }
+
+        .alert {
+            padding: 10px;
+            background-color: #e7f4f3;
+            color: var(--success);
+            border: 1px solid var(--success);
+            border-radius: 4px;
+            margin-bottom: 15px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group { margin-bottom: 15px; }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 6px;
+            color: #111;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        textarea {
+            width: 100%;
+            padding: 12px; /* Bigger touch area */
+            border: 1px solid #a6a6a6;
+            border-radius: 3px;
+            font-size: 16px; /* Prevents auto-zoom on mobile focus */
+            outline: none;
+            transition: border-color 0.2s;
+            
+        }
+
+        input:focus, textarea:focus {
+            border-color: #e77600;
+            box-shadow: 0 0 3px 2px rgba(228, 121, 17, .5);
+        }
+
+        textarea { min-height: 120px; resize: vertical; }
+
+        .file-input-wrapper {
+            border: 2px dashed #ccc;
+            padding: 25px 15px;
+            text-align: center;
+            border-radius: 4px;
+            background: #fafafa;
+            cursor: pointer;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 14px; /* Easier to tap on mobile */
+            background: linear-gradient(to bottom, #f7dfa5, #f0c14b);
+            border: 1px solid #a88734;
+            border-radius: 3px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .footer-links {
+            margin-top: 20px;
+            text-align: center;
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+        }
+
+        .back-btn { color: #0066c0; text-decoration: none; font-size: 14px; }
+
+        /* Desktop Adjustments */
+        @media (min-width: 768px) {
+            header { padding: 12px 5%; }
+            .logo { font-size: 20px; }
+            .form-card { padding: 30px; }
+            h2 { font-size: 24px; }
+            .main-content { padding: 40px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="/admin-dashboard" class="logo">Smart<span>Cart</span> <span class="admin-tag">Admin</span></a>
+        <div style="font-size: 12px; color: #ccc;">Inventory Panel</div>
+    </header>
+
+    <div class="main-content">
+        <div class="form-card">
+            <h2><i class="fa fa-plus-circle"></i> Add New Item</h2>
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert"><i class="fa fa-check-circle"></i> {{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="/admin/add-item" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="name">Product Title</label>
+                    <input type="text" id="name" name="name" placeholder="Sony WH-1000XM5" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <input type="text" id="category" name="category" placeholder="Electronics" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="price">Price (₹)</label>
+                    <input type="number" step="0.01" id="price" name="price" placeholder="29999" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description" placeholder="Product details..." required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Product Image</label>
+                    <div class="file-input-wrapper" onclick="document.getElementById('image').click()">
+                        <i class="fa fa-camera" style="font-size: 24px; color: #888;"></i>
+                        <p style="margin: 8px 0 0 0; font-size: 13px;">Tap to select image</p>
+                        <input type="file" id="image" name="image" accept="image/*" style="display:none" required onchange="updateFileName(this)">
+                        <span id="file-name" style="display:block; margin-top:8px; font-size:12px; color:var(--success);"></span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">Publish Item</button>
+            </form>
+
+            <div class="footer-links">
+                <a href="/admin-dashboard" class="back-btn">← Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateFileName(input) {
+            if (input.files && input.files[0]) {
+                const fileName = input.files[0].name;
+                document.getElementById('file-name').innerText = "Selected: " + fileName;
+            }
+        }
+    </script>
+
+</body>
+</html>

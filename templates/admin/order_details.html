@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order #{{ order.order_id }} Management | Admin Central</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --admin-dark: #131921;
+            --admin-blue: #232f3e;
+            --accent-orange: #febd69;
+            --bg-body: #f0f2f2;
+            --text-main: #111;
+            --success: #067D62;
+        }
+
+        * { box-sizing: border-box; }
+        body { font-family: "Segoe UI", Arial, sans-serif; margin: 0; background-color: var(--bg-body); color: var(--text-main); }
+
+        /* --- RESPONSIVE HEADER --- */
+        header {
+            background-color: var(--admin-dark);
+            color: white;
+            padding: 12px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .logo { font-size: 18px; font-weight: bold; color: white; text-decoration: none; }
+        .logo span { color: var(--accent-orange); }
+        .admin-tag { background: #37475a; padding: 2px 6px; border-radius: 3px; font-size: 10px; margin-left: 5px; }
+
+        .container { width: 100%; max-width: 850px; margin: 20px auto; padding: 0 10px; }
+
+        .order-card {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .order-header {
+            display: flex;
+            flex-direction: column; /* Stack on mobile */
+            gap: 15px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .order-title h1 { margin: 0; font-size: 20px; font-weight: 600; }
+        .order-title p { margin: 5px 0 0 0; color: #555; font-size: 13px; }
+
+        .payment-status {
+            align-self: flex-start;
+            background: #e7f4f3;
+            color: var(--success);
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            border: 1px solid var(--success);
+        }
+
+        /* --- TRACKING UPDATE BOX --- */
+        .management-box {
+            background: #f6f6f6;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            margin-bottom: 25px;
+        }
+
+        .management-box label { font-size: 13px; font-weight: bold; display: block; margin-bottom: 10px; }
+
+        .status-form { display: flex; flex-direction: column; gap: 10px; }
+
+        select {
+            padding: 12px; /* Bigger touch area */
+            border: 1px solid #a6a6a6;
+            border-radius: 3px;
+            outline: none;
+            font-size: 16px; /* Prevents mobile auto-zoom */
+            width: 100%;
+        }
+
+        .btn-update {
+            background: linear-gradient(to bottom, #f7dfa5, #f0c14b);
+            border: 1px solid #a88734;
+            padding: 12px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            width: 100%;
+        }
+
+        /* --- RESPONSIVE TABLE --- */
+        h3 { font-size: 16px; font-weight: 600; margin-bottom: 12px; }
+        
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table { width: 100%; border-collapse: collapse; min-width: 450px; }
+        th { text-align: left; font-size: 11px; color: #666; text-transform: uppercase; padding: 10px; border-bottom: 2px solid #eee; }
+        td { padding: 12px 10px; border-bottom: 1px solid #eee; font-size: 13px; }
+
+        .total-row {
+            text-align: right;
+            padding: 20px 0;
+            border-top: 2px solid #333;
+            margin-top: 15px;
+            display: flex;
+            justify-content: flex-end;
+            align-items: baseline;
+            gap: 10px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 20px;
+            color: #0066c0;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* --- TABLET & DESKTOP ADJUSTMENTS --- */
+        @media (min-width: 768px) {
+            header { padding: 12px 5%; }
+            .logo { font-size: 20px; }
+            .order-header { flex-direction: row; justify-content: space-between; align-items: flex-start; }
+            .order-title h1 { font-size: 24px; }
+            .status-form { flex-direction: row; }
+            .order-card { padding: 30px; }
+            .container { padding: 0 20px; margin-top: 30px; }
+            select { font-size: 14px; flex-grow: 1; padding: 8px 12px; }
+            .btn-update { width: auto; padding: 8px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="/admin-dashboard" class="logo">Smart<span>Cart</span> <span class="admin-tag">Admin</span></a>
+        <div style="font-size: 11px; color: #ccc;">Fulfillment Center</div>
+    </header>
+
+    <div class="container">
+        <div class="order-card">
+            <div class="order-header">
+                <div class="order-title">
+                    <h1>Order #{{ order.order_id }}</h1>
+                    <p><i class="fa fa-calendar-alt"></i> Date: April 8, 2026</p>
+                </div>
+                <div class="payment-status">
+                    <i class="fa fa-check-circle"></i> {{ order.payment_status }}
+                </div>
+            </div>
+
+            <div class="management-box">
+                <form method="POST" action="/admin/update-order-status/{{ order.order_id }}">
+                    <label><i class="fa fa-shipping-fast"></i> Update Order Status</label>
+                    <div class="status-form">
+                        <select name="status">
+                            <option value="Pending" {% if order.order_status == 'Pending' %}selected{% endif %}>Pending</option>
+                            <option value="Confirmed" {% if order.order_status == 'Confirmed' %}selected{% endif %}>Confirmed</option>
+                            <option value="Packed" {% if order.order_status == 'Packed' %}selected{% endif %}>Packed</option>
+                            <option value="Shipped" {% if order.order_status == 'Shipped' %}selected{% endif %}>Shipped</option>
+                            <option value="Delivered" {% if order.order_status == 'Delivered' %}selected{% endif %}>Delivered</option>
+                        </select>
+                        <button type="submit" class="btn-update">Update Tracking</button>
+                    </div>
+                </form>
+            </div>
+
+            <h3>Inventory Manifest</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Qty</th>
+                            <th style="text-align: right;">Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for it in items %}
+                        <tr>
+                            <td><strong>{{ it.product_name }}</strong></td>
+                            <td>x {{ it.quantity }}</td>
+                            <td style="text-align: right;">₹{{ it.price }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="total-row">
+                <span style="color: #666; font-size: 13px;">Grand Total:</span>
+                <span style="font-size: 20px; font-weight: bold;">₹{{ order.amount }}</span>
+            </div>
+
+            <a href="/admin/orders" class="back-btn">← Back to Shipping Queue</a>
+        </div>
+    </div>
+
+</body>
+</html>

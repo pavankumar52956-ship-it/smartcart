@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartCart - Shop Our Products</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --nav-dark: #131921;
+            --nav-secondary: #232f3e;
+            --amazon-orange: #febd69;
+            --amazon-yellow: #f0c14b;
+            --amazon-border: #a88734;
+            --bg-gray: #eaeded;
+            --text-dark: #111;
+            --link-blue: #007185;
+            --price-red: #B12704;
+        }
+
+        * { box-sizing: border-box; }
+        body { font-family: "Segoe UI", Arial, sans-serif; margin: 0; background-color: white; color: var(--text-dark); font-size: 13px; }
+
+        /* --- DESKTOP NAVBAR (DEFAULT) --- */
+        header { background-color: var(--nav-dark); color: white; position: sticky; top: 0; z-index: 1000; }
+        .nav-main { display: flex; align-items: center; padding: 8px 15px; gap: 15px; }
+        
+        .logo { font-size: 19px; font-weight: bold; color: white; text-decoration: none; white-space: nowrap; }
+        .logo span { color: var(--amazon-orange); }
+
+        .search-container { flex-grow: 1; display: flex; height: 34px; }
+        .search-container select { border-radius: 4px 0 0 4px; border: none; padding: 0 8px; background: #f3f3f3; color: #555; cursor: pointer; border-right: 1px solid #ccc; font-size: 12px; }
+        .search-container input { flex-grow: 1; border: none; padding: 0 12px; font-size: 13px; outline: none; }
+        .search-container button { background: var(--amazon-orange); border: none; border-radius: 0 4px 4px 0; width: 45px; cursor: pointer; font-size: 16px; }
+
+        .nav-right { display: flex; gap: 18px; font-size: 11px; align-items: center; }
+        .nav-right a { color: white; text-decoration: none; line-height: 1.2; }
+        .nav-right b { display: block; font-size: 12px; }
+
+        .nav-sub { background-color: var(--nav-secondary); padding: 8px 20px; display: flex; gap: 15px; font-size: 13px; align-items: center; }
+        .nav-sub a { color: white; text-decoration: none; display: flex; align-items: center; gap: 4px; }
+
+        /* --- INNER FILTER BAR --- */
+        .inner-filter-container { background: white; margin: 20px auto; padding: 20px; max-width: 1360px; border-radius: 8px; border: 1px solid #ddd; }
+        .filter-flex { display: flex; align-items: flex-end; gap: 15px; flex-wrap: wrap; }
+        .filter-group-search { flex: 4; min-width: 250px; }
+        .filter-group-cat { flex: 1; min-width: 180px; }
+        .filter-flex label { display: block; font-weight: bold; font-size: 13px; margin-bottom: 8px; }
+        .filter-flex input, .filter-flex select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 13px; }
+        .inner-search-btn { background: linear-gradient(to bottom, #f7dfa5, #f0c14b); border: 1px solid var(--amazon-border); padding: 0 25px; border-radius: 4px; cursor: pointer; font-weight: 500; font-size: 13px; height: 38px; display: flex; align-items: center; gap: 8px; }
+
+        /* --- GRID --- */
+        .container { max-width: 1400px; margin: 0 auto; padding: 0 15px; }
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 15px; margin-bottom: 40px; }
+        .card { background: white; border: 1px solid #eee; padding: 15px; display: flex; flex-direction: column; transition: 0.2s; height: 100%; }
+        .img-container { height: 180px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+        .img-container img { max-width: 100%; max-height: 100%; object-fit: contain; }
+        .card h3 { font-size: 14px; font-weight: 500; margin: 0 0 5px 0; height: 36px; overflow: hidden; line-height: 1.3; }
+        .price-tag { font-size: 20px; font-weight: bold; margin-bottom: 5px; }
+        .btn-amazon { background: linear-gradient(to bottom, #f7dfa5, #f0c14b); border: 1px solid var(--amazon-border); border-radius: 4px; padding: 8px; cursor: pointer; font-size: 12px; font-weight: 500; width: 100%; margin-top: auto; }
+
+        .bottom-nav { display: none; }
+
+        /* ==========================================
+           MOBILE FIT VIEW (ONLY BELOW 768px)
+           ========================================== */
+        @media (max-width: 767px) {
+            body { padding-bottom: 75px; }
+            .nav-main { flex-wrap: wrap; padding: 10px; justify-content: space-between; }
+            .search-container { order: 3; flex-basis: 100%; margin-top: 10px; }
+            .search-container select { display: none; }
+            .nav-right a:not(.sign-out-link) { display: none; }
+            .nav-sub { padding: 10px 15px; overflow-x: auto; white-space: nowrap; }
+
+            .inner-filter-container { padding: 15px; margin: 10px auto; }
+            .filter-group-search, .filter-group-cat { flex: 100%; }
+            .inner-search-btn { width: 100%; justify-content: center; }
+
+            .product-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+            .card { padding: 10px; }
+            .img-container { height: 130px; }
+            .card h3 { font-size: 12px; height: 32px; }
+            .price-tag { font-size: 16px; }
+
+            .bottom-nav { 
+                display: flex; position: fixed; bottom: 0; left: 0; right: 0; 
+                height: 60px; background: var(--nav-dark); border-top: 1px solid #3a4553; 
+                justify-content: space-around; align-items: center; z-index: 2000; 
+            }
+            .nav-item { text-align: center; color: #ccc; text-decoration: none; font-size: 10px; flex: 1; }
+            .nav-item i { font-size: 20px; display: block; margin-bottom: 2px; }
+            .nav-item.active { color: var(--amazon-orange); }
+            .badge { position: absolute; top: -5px; right: -8px; background: var(--amazon-orange); color: #000; border-radius: 50%; padding: 1px 5px; font-size: 9px; font-weight: bold; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="nav-main">
+        <a href="/user-dashboard" class="logo">Smart<span>Cart</span></a>
+        
+        <form class="search-container" method="GET" action="/user-dashboard">
+            <select name="category">
+                <option value="All Categories">All</option>
+                {% for cat in categories %}<option value="{{ cat.category }}">{{ cat.category }}</option>{% endfor %}
+            </select>
+            <input type="text" name="search" placeholder="Search SmartCart...">
+            <button type="submit"><i class="fa fa-search"></i></button>
+        </form>
+
+        <div class="nav-right">
+            <a href="/user/profile">Hello, {{ user_name }}<br><b>Account</b></a>
+            <a href="/user/my-orders">Returns<br><b>& Orders</b></a>
+            <a href="/user/cart" style="position: relative;">
+                <i class="fa fa-shopping-cart" style="font-size: 20px;"></i>
+                <span class="badge" style="position:absolute; top:-5px; right:-8px; background:var(--amazon-orange); border-radius:50%; padding:1px 5px; font-size:9px; color:#000;">
+                    {% set total = 0 %}{% for pid, item in session.get('cart', {}).items() %}{% set total = total + item.quantity %}{% endfor %}{{ total }}
+                </span>
+                <b>Cart</b>
+            </a>
+            <a href="/user-logout" class="sign-out-link" style="color: #ff9900;">Sign<br><b>Out</b></a>
+        </div>
+    </div>
+    <div class="nav-sub">
+        <a href="/user-dashboard"><i class="fa fa-bars"></i> All</a>
+        {% for cat in categories %}
+        <a href="/user-dashboard?category={{ cat.category }}">{{ cat.category }}</a>
+        {% endfor %}
+    </div>
+</header>
+
+<div class="container">
+    <div class="inner-filter-container">
+        <form method="GET" action="/user-dashboard" class="filter-flex">
+            <div class="filter-group-search">
+                <label>Search Products</label>
+                <input type="text" name="search" placeholder="Search..." value="{{ request.args.get('search', '') }}">
+            </div>
+            <div class="filter-group-cat">
+                <label>Category</label>
+                <select name="category">
+                    <option value="All Categories">All Categories</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.category }}" {% if request.args.get('category') == cat.category %}selected{% endif %}>{{ cat.category }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="inner-search-btn">
+                <i class="fa fa-search"></i> Search
+            </button>
+        </form>
+    </div>
+
+    <div class="product-grid">
+        {% for product in products %}
+        <div class="card">
+            <div class="img-container">
+                <a href="/user/product/{{ product.product_id }}">
+                    <img src="/static/uploads/product_images/{{ product.image }}" alt="{{ product.name }}">
+                </a>
+            </div>
+            <h3><a href="/user/product/{{ product.product_id }}" style="color: #111; text-decoration: none;">{{ product.name }}</a></h3>
+            <div class="stars" style="color: #ffa41c; font-size: 11px;">
+                <i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star-half-alt"></i>
+            </div>
+            <div class="price-tag">₹{{ product.price }}</div>
+            <button onclick="addToCart('{{ product.product_id }}')" class="btn-amazon">
+                <i class="fa fa-shopping-cart"></i> Add to Cart
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="bottom-nav">
+    <a href="/user-dashboard" class="nav-item active"><i class="fa fa-home"></i>Home</a>
+    <a href="/user/cart" class="nav-item">
+        <div style="position: relative; display: inline-block;">
+            <i class="fa fa-shopping-cart"></i>
+            <span class="badge">{% set total = 0 %}{% for pid, item in session.get('cart', {}).items() %}{% set total = total + item.quantity %}{% endfor %}{{ total }}</span>
+        </div>
+        <br>Cart
+    </a>
+    <a href="/user/my-orders" class="nav-item"><i class="fa fa-box"></i>Orders</a>
+    <a href="/user/profile" class="nav-item"><i class="fa fa-user"></i>Account</a>
+</div>
+
+<script>
+function addToCart(productId) {
+    fetch(`/user/add-to-cart-ajax/${productId}`)
+    .then(res => res.json())
+    .then(data => {
+        if (data.error) { window.location.href = "/user-login"; }
+        else {
+            const badges = document.querySelectorAll('.badge');
+            badges.forEach(b => b.innerText = data.cart_count);
+            alert("✔ " + data.message);
+        }
+    });
+}
+</script>
+
+</body>
+</html>

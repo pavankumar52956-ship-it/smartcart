@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ product.name }} - SmartCart</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --nav-dark: #131921;
+            --nav-secondary: #232f3e;
+            --amazon-orange: #febd69;
+            --amazon-yellow: #f0c14b;
+            --amazon-border: #a88734;
+            --bg-gray: #eaeded;
+            --text-dark: #111;
+            --link-blue: #007185;
+            --price-red: #B12704;
+        }
+
+        * { box-sizing: border-box; }
+        body { 
+            font-family: "Segoe UI", Arial, sans-serif; 
+            margin: 0; 
+            background-color: white; 
+            color: var(--text-dark); 
+            font-size: 13px;
+        }
+
+        /* --- DESKTOP NAVBAR (DEFAULT) --- */
+        header { background-color: var(--nav-dark); color: white; position: sticky; top: 0; z-index: 1000; }
+        .nav-main { display: flex; align-items: center; padding: 8px 15px; gap: 15px; }
+        
+        .logo { font-size: 19px; font-weight: bold; color: white; text-decoration: none; white-space: nowrap; }
+        .logo span { color: var(--amazon-orange); }
+
+        .search-container { flex-grow: 1; display: flex; height: 34px; }
+        .search-container select { border-radius: 4px 0 0 4px; border: none; padding: 0 8px; background: #f3f3f3; color: #555; cursor: pointer; border-right: 1px solid #ccc; font-size: 12px; }
+        .search-container input { flex-grow: 1; border: none; padding: 0 12px; font-size: 13px; outline: none; }
+        .search-container button { background: var(--amazon-orange); border: none; border-radius: 0 4px 4px 0; width: 45px; cursor: pointer; font-size: 16px; }
+
+        .nav-right { display: flex; gap: 18px; font-size: 11px; align-items: center; }
+        .nav-right a { color: white; text-decoration: none; }
+        .nav-right b { display: block; font-size: 12px; }
+
+        .nav-sub { background-color: var(--nav-secondary); padding: 8px 20px; display: flex; gap: 15px; font-size: 13px; align-items: center; }
+        .nav-sub a { color: white; text-decoration: none; display: flex; align-items: center; gap: 4px; }
+
+        /* --- CONTENT --- */
+        .breadcrumbs { padding: 10px 5%; font-size: 11px; color: #555; background: #fcfcfc; }
+        .breadcrumbs a { color: var(--link-blue); text-decoration: none; }
+        .breadcrumbs a:hover { text-decoration: underline; color: #c45500; }
+
+        .main-container { max-width: 1250px; margin: 15px auto; padding: 0 15px; display: grid; grid-template-columns: 1fr; gap: 30px; }
+        @media (min-width: 850px) { .main-container { grid-template-columns: 1fr 1.2fr; } }
+
+        .image-box { text-align: center; border: 1px solid #eee; border-radius: 4px; padding: 15px; }
+        .image-box img { max-width: 100%; max-height: 400px; object-fit: contain; }
+
+        .info-box h1 { font-size: 20px; font-weight: 500; margin: 0 0 8px 0; line-height: 1.2; }
+        .price-row { color: var(--price-red); font-size: 24px; margin: 12px 0; }
+        
+        .badge-box { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+        .badge-box span { border: 1px solid #ddd; padding: 6px 10px; font-size: 11px; color: #565959; border-radius: 4px; display: flex; align-items: center; gap: 5px; }
+
+        .add-btn { 
+            background: linear-gradient(to bottom, #f7dfa5, #f0c14b); 
+            border: 1px solid var(--amazon-border); 
+            border-radius: 20px; 
+            padding: 8px 30px; 
+            cursor: pointer; 
+            font-size: 13px; 
+            font-weight: 500; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .bottom-nav { display: none; }
+
+        /* ==========================================
+           MOBILE FIT VIEW (ONLY BELOW 768px)
+           ========================================== */
+        @media (max-width: 767px) {
+            body { padding-bottom: 75px; }
+            
+            /* Header Stacking */
+            .nav-main { flex-wrap: wrap; padding: 10px; justify-content: space-between; }
+            .search-container { order: 3; flex-basis: 100%; margin-top: 10px; }
+            .search-container select { display: none; }
+            
+            /* Hide excess desktop links */
+            .nav-right a:not(.sign-out-link) { display: none; }
+            .nav-right { order: 2; margin-left: auto; }
+
+            /* Category Bar Scrollable */
+            .nav-sub { padding: 10px 15px; overflow-x: auto; white-space: nowrap; }
+            .nav-sub::-webkit-scrollbar { display: none; }
+
+            /* Layout Fix */
+            .main-container { grid-template-columns: 1fr; gap: 20px; }
+            .image-box img { max-height: 300px; }
+            .info-box h1 { font-size: 18px; }
+
+            /* Bottom Navigation */
+            .bottom-nav { 
+                display: flex; position: fixed; bottom: 0; left: 0; right: 0; 
+                height: 60px; background: var(--nav-dark); border-top: 1px solid #3a4553; 
+                justify-content: space-around; align-items: center; z-index: 2000; 
+            }
+            .nav-item { text-align: center; color: #ccc; text-decoration: none; font-size: 10px; flex: 1; }
+            .nav-item i { font-size: 20px; display: block; margin-bottom: 2px; }
+            .nav-item.active { color: var(--amazon-orange); }
+            
+            .badge { position: absolute; top: -5px; right: -8px; background: var(--amazon-orange); color: #000; border-radius: 50%; padding: 1px 5px; font-size: 9px; font-weight: bold; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="nav-main">
+        <a href="/user-dashboard" class="logo">Smart<span>Cart</span></a>
+        
+        <form class="search-container" method="GET" action="/user-dashboard">
+            <select name="category">
+                <option value="All Categories">All</option>
+                {% for cat in categories %}
+                <option value="{{ cat.category }}">{{ cat.category }}</option>
+                {% endfor %}
+            </select>
+            <input type="text" name="search" placeholder="Search SmartCart...">
+            <button type="submit"><i class="fa fa-search"></i></button>
+        </form>
+
+        <div class="nav-right">
+            <a href="/user/profile">Hello, {{ user_name }}<br><b>Account</b></a>
+            <a href="/user/my-orders">Returns<br><b>& Orders</b></a>
+            <a href="/user/cart" style="position: relative;">
+                <i class="fa fa-shopping-cart" style="font-size: 20px;"></i>
+                <span id="cart-count" class="badge" style="position:absolute; top:-5px; right:-8px; background:var(--amazon-orange); border-radius:50%; padding:1px 5px; font-size:9px; color:#000;">{{ session.get('cart', {})|length }}</span>
+                <b>Cart</b>
+            </a>
+            <a href="/user-logout" class="sign-out-link" style="color: #ff9900;">Sign<br><b>Out</b></a>
+        </div>
+    </div>
+
+    <div class="nav-sub">
+        <a href="/user-dashboard"><i class="fa fa-bars"></i> All</a>
+        {% for cat in categories %}
+        <a href="/user-dashboard?category={{ cat.category }}">
+            {{ cat.category }}
+        </a>
+        {% endfor %}
+    </div>
+</header>
+
+<div class="breadcrumbs">
+    <a href="/user-dashboard">Home</a> › 
+    <a href="/user-dashboard">Shop</a> › 
+    <a href="/user-dashboard?category={{ product.category }}">{{ product.category }}</a> › 
+    <span style="color: #555;">{{ product.name|truncate(40) }}</span>
+</div>
+
+<div id="msg-container"></div>
+
+<div class="main-container">
+    <div class="image-box">
+        <img src="/static/uploads/product_images/{{ product.image }}" alt="{{ product.name }}">
+    </div>
+
+    <div class="info-box">
+        <a href="/user-dashboard?category={{ product.category }}" style="color: var(--link-blue); font-size: 12px; text-decoration: none; font-weight: bold;">Visit Store</a>
+        <h1>{{ product.name }}</h1>
+        
+        <div style="color: #ffa41c; font-size: 12px; margin-bottom: 12px;">
+            <i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star-half-alt"></i>
+            <span style="color: var(--link-blue); font-size: 12px; margin-left: 5px;">4.2 (1,234 ratings)</span>
+        </div>
+
+        <div class="price-row">₹{{ product.price }}</div>
+
+        <div class="badge-box">
+            <span><i class="fa fa-truck"></i> Free Delivery</span>
+            <span><i class="fa fa-undo"></i> 7 Days Return</span>
+        </div>
+
+        <div style="border-top: 1px solid #eee; padding-top: 15px; margin-bottom: 20px;">
+            <b style="display: block; margin-bottom: 6px; font-size: 13px;">Description:</b>
+            <p style="font-size: 13px; line-height: 1.5; color: #333;">{{ product.description }}</p>
+        </div>
+
+        <button onclick="addToCart('{{ product.product_id }}')" class="add-btn">Add to Cart</button>
+    </div>
+</div>
+
+<div class="bottom-nav">
+    <a href="/user-dashboard" class="nav-item"><i class="fa fa-home"></i>Home</a>
+    <a href="/user/cart" class="nav-item">
+        <div style="position: relative; display: inline-block;">
+            <i class="fa fa-shopping-cart"></i>
+            <span class="badge">{{ session.get('cart', {})|length }}</span>
+        </div>
+        <br>Cart
+    </a>
+    <a href="/user/my-orders" class="nav-item"><i class="fa fa-box"></i>Orders</a>
+    <a href="/user/profile" class="nav-item"><i class="fa fa-user"></i>Account</a>
+</div>
+
+<script>
+function addToCart(productId) {
+    fetch(`/user/add-to-cart-ajax/${productId}`)
+    .then(res => res.json())
+    .then(data => {
+        if (data.error) { window.location.href = "/user-login"; }
+        else {
+            const counts = document.querySelectorAll('.badge');
+            counts.forEach(c => c.innerText = data.cart_count);
+            const msg = document.getElementById("msg-container");
+            msg.innerHTML = `<div style="max-width: 600px; margin: 15px auto; color: #155724; background: #d4edda; padding: 10px; border-radius: 4px; text-align: center; border: 1px solid #c3e6cb; font-size: 13px;">✔ ${data.message}</div>`;
+        }
+    });
+}
+</script>
+
+</body>
+</html>
